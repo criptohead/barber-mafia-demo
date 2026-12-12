@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff5500" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>BARBER MAFIA | Reservas VIP</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --card: #151519;
+      --card-2: #1e1e24;
+      --accent: #ff5500;
+      --accent-glow: rgba(255, 85, 0, 0.35);
+      --text: #f5f5f7;
+      --muted: #9a9aa6;
+      --border: #2a2a33;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #050506; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; position: relative; border-left: 1px solid #1a1a20; border-right: 1px solid #1a1a20; padding-bottom: 84px; }
+
+    /* Splash */
+    #splash { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.45s ease; }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    .logo-badge { width: 84px; height: 84px; border-radius: 22px; border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; box-shadow: 0 0 30px var(--accent-glow); margin-bottom: 14px; }
+
+    /* Header */
+    header { padding: 18px 20px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(11, 11, 13, 0.92); backdrop-filter: blur(10px); z-index: 20; }
+    .brand { font-weight: 900; font-size: 19px; letter-spacing: 0.5px; }
+    .brand span { color: var(--accent); }
+    .admin-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--muted); padding: 6px 11px; border-radius: 10px; font-size: 12px; cursor: pointer; }
+
+    /* Install Banner */
+    #install-banner { display: none; margin: 12px 16px 0; background: linear-gradient(135deg, #24130a, #18181d); border: 1px solid var(--accent); border-radius: 14px; padding: 12px 14px; align-items: center; justify-content: space-between; gap: 10px; }
+    #install-banner button { background: var(--accent); color: #fff; border: none; padding: 8px 12px; border-radius: 9px; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
+
+    /* Views */
+    .view { display: none; padding: 18px 18px 24px; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Stepper */
+    .steps { display: flex; gap: 6px; margin-bottom: 18px; }
+    .step-bar { flex: 1; height: 4px; border-radius: 4px; background: var(--card-2); transition: 0.3s; }
+    .step-bar.done { background: var(--accent); }
+    h2 { font-size: 20px; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+
+    /* Barberos */
+    .barber-card { background: var(--card); border: 2px solid var(--border); border-radius: 18px; padding: 18px; text-align: center; transition: 0.25s; margin-bottom: 14px; }
+    .barber-card.selected { border-color: var(--accent); box-shadow: 0 8px 24px rgba(255, 85, 0, 0.15); }
+    .avatar { width: 82px; height: 82px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #992900); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: #fff; }
+    .barber-pills { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+    .pill { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Servicios */
+    .service-item { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
+    .service-item.selected { border-color: var(--accent); background: #1c1512; }
+    .service-price { color: var(--accent); font-weight: 800; font-size: 16px; }
+
+    /* Fechas y Horas */
+    .days-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
+    .day-chip { min-width: 64px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; }
+    .day-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .hours-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+    .hour-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 11px 6px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .hour-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .hour-btn:disabled { opacity: 0.32; text-decoration: line-through; cursor: not-allowed; background: #111; }
+
+    /* Inputs & Buttons */
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .input-group input { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 13px 14px; border-radius: 12px; font-size: 15px; outline: none; }
+    .input-group input:focus { border-color: var(--accent); }
+    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); margin-top: 8px; }
+
+    /* Summary & Ticket */
+    .summary-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sum-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+    .sum-row:last-child { border-bottom: none; }
+    .ticket-card { background: linear-gradient(160deg, #1b1b22, #111115); border: 2px solid var(--accent); border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 14px; }
+    .ticket-code { display: inline-block; background: var(--accent); color: #fff; font-weight: 900; padding: 4px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
+
+    /* Sellos */
+    .stamps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .stamp { aspect-ratio: 1; border-radius: 18px; background: var(--card); border: 2px dashed var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); }
+    .stamp.filled { border-style: solid; border-color: var(--accent); background: rgba(255, 85, 0, 0.14); color: #fff; }
+
+    /* Admin */
+    .cita-admin { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge.confirmada { background: rgba(255, 85, 0, 0.2); color: var(--accent); }
+    .badge.completada { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+    .badge.cancelada { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+    /* Bottom Nav */
+    nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: rgba(15, 15, 19, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; z-index: 30; }
+    nav button { flex: 1; background: none; border: none; color: var(--muted); padding: 12px 6px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    nav button.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="logo-badge">BM</div>
+  <div style="font-weight:900; letter-spacing:2px; font-size:18px;">BARBER <span style="color:var(--accent)">MAFIA</span></div>
+  <div style="color:var(--muted); font-size:12px; margin-top:6px;">Cargando turnos en vivo...</div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="brand">BARBER <span>MAFIA</span></div>
+    <button class="admin-btn" onclick="abrirAdmin()">Panel Barbero</button>
+  </header>
+
+  <div id="install-banner">
+    <div style="font-size:12px; line-height:1.3;"><strong>Instala la App</strong><br><span style="color:var(--muted)">Reserva en 1 toque sin escanear QR</span></div>
+    <button id="btn-install">Instalar</button>
+  </div>
+
+  <!-- VISTA 1: RESERVAR -->
+  <section id="view-book" class="view active">
+    <div class="steps">
+      <div class="step-bar done" id="sb-1"></div>
+      <div class="step-bar" id="sb-2"></div>
+      <div class="step-bar" id="sb-3"></div>
+      <div class="step-bar" id="sb-4"></div>
+    </div>
+
+    <!-- PASO 1 -->
+    <div id="step-1">
+      <h2>Elige tu Barbero</h2>
+      <p class="sub">Selecciona el especialista para tu corte</p>
+      <div id="barber-preview" class="barber-card selected"></div>
+      <div id="barber-pills" class="barber-pills"></div>
+      <button class="btn" onclick="irPaso(2)">Continuar con este barbero →</button>
+    </div>
+
+    <!-- PASO 2 -->
+    <div id="step-2" style="display:none">
+      <h2>¿Qué te hacemos hoy?</h2>
+      <p class="sub">Precios en pesos colombianos (COP)</p>
+      <div id="services-list"></div>
+      <button class="btn" onclick="irPaso(3)">Elegir fecha y hora →</button>
+      <button class="btn btn-sec" onclick="irPaso(1)">← Cambiar barbero</button>
+    </div>
+
+    <!-- PASO 3 -->
+    <div id="step-3" style="display:none">
+      <h2>Fecha y Turno</h2>
+      <p class="sub">Los horarios ocupados se bloquean automáticamente</p>
+      <div id="days-row" class="days-row"></div>
+      <div id="hours-grid" class="hours-grid"></div>
+      <button class="btn" id="btn-to-4" disabled onclick="irPaso(4)">Confirmar datos →</button>
+      <button class="btn btn-sec" onclick="irPaso(2)">← Cambiar servicio</button>
+    </div>
+
+    <!-- PASO 4 -->
+    <div id="step-4" style="display:none">
+      <h2>Confirma tu Reserva</h2>
+      <p class="sub">Revisa tu turno y suma 1 sello de fidelidad</p>
+      <div class="summary-box" id="summary-box"></div>
+      <div class="input-group">
+        <label>Tu Nombre</label>
+        <input type="text" id="inp-nombre" placeholder="Ej. Carlos Pérez" />
+      </div>
+      <div class="input-group">
+        <label>Tu Celular (Para tus sellos y recordatorio)</label>
+        <input type="tel" id="inp-tel" placeholder="Ej. 3101234567" />
+      </div>
+      <button class="btn" id="btn-confirmar" onclick="confirmarCita()">RESERVAR TURNO AHORA</button>
+      <button class="btn btn-sec" onclick="irPaso(3)">← Cambiar hora</button>
+    </div>
+
+    <!-- TICKET GENERADO -->
+    <div id="step-ticket" style="display:none">
+      <div class="ticket-card">
+        <div class="ticket-code" id="tk-code">#BM-0000</div>
+        <h2 style="margin-bottom:4px;">¡Turno Confirmado!</h2>
+        <p class="sub" style="margin-bottom:14px;">Presenta este pase al llegar a la barbería</p>
+        <div class="summary-box" id="tk-details" style="text-align:left; margin-bottom:14px;"></div>
+        <canvas id="ticket-canvas" width="600" height="340" style="display:none;"></canvas>
+        <button class="btn" onclick="descargarTicketPNG()">Descargar Pase (PNG)</button>
+        <button class="btn btn-sec" onclick="reiniciarReserva()">Hacer otra reserva</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 2: SELLOS DE FIDELIDAD -->
+  <section id="view-stamps" class="view">
+    <h2>Mis Sellos VIP</h2>
+    <p class="sub">Completa 6 cortes y reclama <strong>Arreglo de Barba o Corte Gratis</strong></p>
+    <div class="input-group" style="display:flex; gap:8px;">
+      <input type="tel" id="stamps-tel" placeholder="Ingresa tu celular" />
+      <button class="btn" style="width:auto; padding:0 18px;" onclick="consultarSellos()">Buscar</button>
+    </div>
+    <div class="summary-box" id="stamps-panel" style="text-align:center;">
+      <div id="stamps-owner" style="font-weight:700; margin-bottom:4px;">Consulta tu tarjeta</div>
+      <div id="stamps-count" style="color:var(--accent); font-size:13px;">0 / 6 sellos acumulados</div>
+      <div class="stamps-grid" id="stamps-grid"></div>
+      <button class="btn" id="btn-canjear" style="display:none; background:var(--success);" onclick="canjearPremio()">CANJEAR PREMIO AHORA</button>
+    </div>
+  </section>
+
+  <!-- VISTA 3: PANEL ADMIN BARBERO -->
+  <section id="view-admin" class="view">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div>
+        <h2>Agenda del Día</h2>
+        <p class="sub" style="margin-bottom:0;">Gestión en tiempo real</p>
+      </div>
+      <button class="admin-btn" onclick="cargarAgendaAdmin()">Actualizar</button>
+    </div>
+    <div id="admin-list"></div>
+  </section>
+
+  <nav>
+    <button id="nav-book" class="active" onclick="cambiarVista('book')">✂️<span>Reservar</span></button>
+    <button id="nav-stamps" onclick="cambiarVista('stamps')">🏆<span>Mis Sellos</span></button>
+  </nav>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://fbplexzloqazeysvqvem.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_cppQfvfhE3WQOGIhD1093Q_LTqodREJ';
+  const PIN_ADMIN = '1234';
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let barberos = [];
+  let servicios = [];
+  let citasOcupadas = [];
+  let selBarbero = null;
+  let selServicio = null;
+  let selFecha = null;
+  let selHora = null;
+  let ultimoTicket = null;
+
+  const HORARIOS = ['09:00', '09:45', '10:30', '11:15', '12:00', '14:00', '14:45', '15:30', '16:15', '17:00', '17:45', '18:30', '19:15'];
+
+  // Service Worker & Install Prompt
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-banner').style.display = 'flex';
+  });
+  document.getElementById('btn-install').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').style.display = 'none';
+  });
+
+  // Inicialización
+  window.addEventListener('DOMContentLoaded', async () => {
+    const savedName = localStorage.getItem('bm_nombre');
+    const savedTel = localStorage.getItem('bm_tel');
+    if (savedName) document.getElementById('inp-nombre').value = savedName;
+    if (savedTel) {
+      document.getElementById('inp-tel').value = savedTel;
+      document.getElementById('stamps-tel').value = savedTel;
+    }
+
+    await cargarCatalogo();
+    setTimeout(() => document.getElementById('splash').classList.add('hide'), 700);
+  });
+
+  async function cargarCatalogo() {
+    const [resB, resS] = await Promise.all([
+      db.from('barberos').select('*').eq('activo', true).order('orden'),
+      db.from('servicios').select('*').eq('activo', true).order('orden')
+    ]);
+    barberos = resB.data || [];
+    servicios = resS.data || [];
+    if (barberos.length) {
+      selBarbero = barberos[0];
+      renderBarberos();
+    }
+    if (servicios.length) {
+      selServicio = servicios[0];
+      renderServicios();
+    }
+    renderDias();
+  }
+
+  function renderBarberos() {
+    const prev = document.getElementById('barber-preview');
+    const iniciales = selBarbero.nombre.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+    prev.innerHTML = `
+      <div class="avatar">${iniciales}</div>
+      <h3 style="font-size:18px; margin-bottom:4px;">${selBarbero.nombre}</h3>
+      <div style="color:var(--accent); font-size:13px; font-weight:600;">${selBarbero.especialidad}</div>
+    `;
+    const pills = document.getElementById('barber-pills');
+    pills.innerHTML = barberos.map(b => `
+      <button class="pill ${b.id === selBarbero.id ? 'active' : ''}" onclick="seleccionarBarbero('${b.id}')">
+        ${b.nombre.split(' ')[0]}
+      </button>
+    `).join('');
+  }
+
+  function seleccionarBarbero(id) {
+    selBarbero = barberos.find(b => b.id === id);
+    renderBarberos();
+  }
+
+  function renderServicios() {
+    const list = document.getElementById('services-list');
+    list.innerHTML = servicios.map(s => `
+      <div class="service-item ${s.id === selServicio.id ? 'selected' : ''}" onclick="seleccionarServicio('${s.id}')">
+        <div style="padding-right:10px;">
+          <div style="font-weight:700; font-size:15px;">${s.nombre}</div>
+          <div style="color:var(--muted); font-size:12px; margin-top:3px;">${s.descripcion || ''} • ${s.duracion_min} min</div>
+        </div>
+        <div class="service-price">$${Number(s.precio).toLocaleString('es-CO')}</div>
+      </div>
+    `).join('');
+  }
+
+  function seleccionarServicio(id) {
+    selServicio = servicios.find(s => s.id === id);
+    renderServicios();
+  }
+
+  function renderDias() {
+    const row = document.getElementById('days-row');
+    const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    let html = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const iso = d.toISOString().split('T')[0];
+      if (i === 0 && !selFecha) selFecha = iso;
+      html += `
+        <div class="day-chip ${selFecha === iso ? 'active' : ''}" onclick="seleccionarFecha('${iso}')">
+          <div style="font-size:11px; opacity:0.8;">${i === 0 ? 'Hoy' : diasSemana[d.getDay()]}</div>
+          <div style="font-size:17px; font-weight:800; margin-top:2px;">${d.getDate()}</div>
+        </div>
+      `;
+    }
+    row.innerHTML = html;
+  }
+
+  async function seleccionarFecha(iso) {
+    selFecha = iso;
+    selHora = null;
+    document.getElementById('btn-to-4').disabled = true;
+    renderDias();
+    await cargarHorasDisponibles();
+  }
+
+  async function cargarHorasDisponibles() {
+    const grid = document.getElementById('hours-grid');
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:16px;">Consultando disponibilidad...</div>';
+
+    const { data } = await db
+      .from('citas')
+      .select('hora')
+      .eq('barbero_id', selBarbero.id)
+      .eq('fecha', selFecha)
+      .neq('estado', 'cancelada');
+
+    citasOcupadas = (data || []).map(c => c.hora);
+
+    grid.innerHTML = HORARIOS.map(h => {
+      const ocupado = citasOcupadas.includes(h);
+      return `
+        <button class="hour-btn ${selHora === h ? 'active' : ''}" ${ocupado ? 'disabled' : ''} onclick="seleccionarHora('${h}')">
+          ${h}
+        </button>
+      `;
+    }).join('');
+  }
+
+  function seleccionarHora(h) {
+    selHora = h;
+    document.getElementById('btn-to-4').disabled = false;
+    cargarHorasDisponibles();
+  }
+
+  function irPaso(paso) {
+    [1,

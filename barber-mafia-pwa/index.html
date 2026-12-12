@@ -268,56 +268,39 @@
     document.getElementById('install-banner').style.display = 'none';
   });
 
- // Inicialización blindada contra bloqueos de red
-window.addEventListener('DOMContentLoaded', async () => {
-  // Garantiza que el splash desaparezca máximo en 1.5s aunque haya lentitud
-  setTimeout(() => {
-    const sp = document.getElementById('splash');
-    if (sp) sp.classList.add('hide');
-  }, 1500);
+  // Inicialización blindada contra bloqueos de red
+  window.addEventListener('DOMContentLoaded', async () => {
+    setTimeout(() => {
+      const sp = document.getElementById('splash');
+      if (sp) sp.classList.add('hide');
+    }, 1500);
 
-  const savedName = localStorage.getItem('bm_nombre');
-  const savedTel = localStorage.getItem('bm_tel');
-  if (savedName) document.getElementById('inp-nombre').value = savedName;
-  if (savedTel) {
-    document.getElementById('inp-tel').value = savedTel;
-    document.getElementById('stamps-tel').value = savedTel;
-  }
+    const savedName = localStorage.getItem('bm_nombre');
+    const savedTel = localStorage.getItem('bm_tel');
+    if (savedName) document.getElementById('inp-nombre').value = savedName;
+    if (savedTel) {
+      document.getElementById('inp-tel').value = savedTel;
+      document.getElementById('stamps-tel').value = savedTel;
+    }
 
-  try {
-    await cargarCatalogo();
-  } catch (err) {
-    console.error('Error conectando con Supabase:', err);
-    alert('Error de conexión con la base de datos: ' + (err.message || err));
-  } finally {
-    document.getElementById('splash').classList.add('hide');
-  }
-});
+    try {
+      await cargarCatalogo();
+    } catch (err) {
+      console.error('Error conectando con Supabase:', err);
+      alert('Error de conexión con la base de datos: ' + (err.message || err));
+    } finally {
+      document.getElementById('splash').classList.add('hide');
+    }
+  });
 
-async function cargarCatalogo() {
-  const [resB, resS] = await Promise.all([
-    db.from('barberos').select('*').eq('activo', true).order('orden'),
-    db.from('servicios').select('*').eq('activo', true).order('orden')
-  ]);
-  if (resB.error) throw resB.error;
-  if (resS.error) throw resS.error;
-
-  barberos = resB.data || [];
-  servicios = resS.data || [];
-  if (barberos.length) {
-    selBarbero = barberos[0];
-    renderBarberos();
-  }
-  if (servicios.length) {
-    selServicio = servicios[0];
-    renderServicios();
-  }
-  renderDias();
-}
+  async function cargarCatalogo() {
     const [resB, resS] = await Promise.all([
       db.from('barberos').select('*').eq('activo', true).order('orden'),
       db.from('servicios').select('*').eq('activo', true).order('orden')
     ]);
+    if (resB.error) throw resB.error;
+    if (resS.error) throw resS.error;
+
     barberos = resB.data || [];
     servicios = resS.data || [];
     if (barberos.length) {
@@ -427,4 +410,183 @@ async function cargarCatalogo() {
   }
 
   function irPaso(paso) {
-    [1,
+    [1, 2, 3, 4].forEach(n => {
+      document.getElementById(`step-${n}`).style.display = n === paso ? 'block' : 'none';
+      document.getElementById(`sb-${n}`).classList.toggle('done', n <= paso);
+    });
+    document.getElementById('step-ticket').style.display = 'none';
+
+    if (paso === 3) cargarHorasDisponibles();
+    if (paso === 4) {
+      document.getElementById('summary-box').innerHTML = `
+        <div class="sum-row"><span style="color:var(--muted)">Barbero</span><strong>${selBarbero.nombre}</strong></div>
+        <div class="sum-row"><span style="color:var(--muted)">Servicio</span><strong>${selServicio.nombre}</strong></div>
+        <div class="sum-row"><span style="color:var(--muted)">Fecha y Hora</span><strong>${selFecha} • ${selHora}</strong></div>
+        <div class="sum-row"><span style="color:var(--muted)">Total a pagar</span><strong style="color:var(--accent)">$${Number(selServicio.precio).toLocaleString('es-CO')}</strong></div>
+      `;
+    }
+  }
+
+  async function confirmarCita() {
+    const nombre = document.getElementById('inp-nombre').value.trim();
+    const telefono = document.getElementById('inp-tel').value.trim();
+    if (!nombre || telefono.length < 7) {
+      alert('Por favor escribe tu nombre y un número de celular válido.');
+      return;
+    }
+
+    const btn = document.getElementById('btn-confirmar');
+    btn.disabled = true;
+    btn.textContent = 'Reservando...';
+
+    const codigo = 'BM-' + Math.floor(1000 + Math.random() * 9000);
+
+    const { error } = await db.from('citas').insert([{
+      codigo_ticket: codigo,
+      barbero_id: selBarbero.id,
+      servicio_id: selServicio.id,
+      cliente_nombre: nombre,
+      cliente_telefono: telefono,
+      fecha: selFecha,
+      hora: selHora
+    }]);
+
+    btn.disabled = false;
+    btn.textContent = 'RESERVAR TURNO AHORA';
+
+    if (error) {
+      alert('Este turno acaba de ser tomado por otro cliente. Elige otra hora.');
+      irPaso(3);
+      return;
+    }
+
+    localStorage.setItem('bm_nombre', nombre);
+    localStorage.setItem('bm_tel', telefono);
+    document.getElementById('stamps-tel').value = telefono;
+
+    ultimoTicket = {
+      codigo,
+      nombre,
+      telefono,
+      barbero: selBarbero.nombre,
+      servicio: selServicio.nombre,
+      precio: Number(selServicio.precio).toLocaleString('es-CO'),
+      fecha: selFecha,
+      hora: selHora
+    };
+
+    [1, 2, 3, 4].forEach(n => document.getElementById(`step-${n}`).style.display = 'none');
+    document.getElementById('step-ticket').style.display = 'block';
+    document.getElementById('tk-code').textContent = '#' + codigo;
+    document.getElementById('tk-details').innerHTML = `
+      <div class="sum-row"><span style="color:var(--muted)">Cliente</span><strong>${nombre}</strong></div>
+      <div class="sum-row"><span style="color:var(--muted)">Barbero</span><strong>${selBarbero.nombre}</strong></div>
+      <div class="sum-row"><span style="color:var(--muted)">Servicio</span><strong>${selServicio.nombre}</strong></div>
+      <div class="sum-row"><span style="color:var(--muted)">Fecha y Hora</span><strong>${selFecha} • ${selHora}</strong></div>
+    `;
+  }
+
+  function descargarTicketPNG() {
+    if (!ultimoTicket) return;
+    const canvas = document.getElementById('ticket-canvas');
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#0b0b0d';
+    ctx.fillRect(0, 0, 600, 340);
+    ctx.strokeStyle = '#ff5500';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(12, 12, 576, 316);
+
+    ctx.fillStyle = '#ff5500';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('BARBER MAFIA • PASE VIP', 34, 56);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('#' + ultimoTicket.codigo, 440, 56);
+
+    ctx.fillStyle = '#a0a0ab';
+    ctx.font = '18px sans-serif';
+    ctx.fillText(`Cliente: ${ultimoTicket.nombre}`, 34, 110);
+    ctx.fillText(`Barbero: ${ultimoTicket.barbero}`, 34, 148);
+    ctx.fillText(`Servicio: ${ultimoTicket.servicio}`, 34, 186);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText(`Fecha: ${ultimoTicket.fecha}  |  Hora: ${ultimoTicket.hora}`, 34, 240);
+
+    ctx.fillStyle = '#ff5500';
+    ctx.fillText(`Total: $${ultimoTicket.precio} COP`, 34, 286);
+
+    const link = document.createElement('a');
+    link.download = `Ticket-${ultimoTicket.codigo}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function reiniciarReserva() {
+    selHora = null;
+    irPaso(1);
+  }
+
+  // Sellos
+  async function consultarSellos() {
+    const tel = document.getElementById('stamps-tel').value.trim();
+    if (!tel) return;
+    const { data } = await db.from('clientes_sellos').select('*').eq('telefono', tel).maybeSingle();
+    const sellos = data ? data.sellos_actuales : 0;
+    document.getElementById('stamps-owner').textContent = data ? `Cliente: ${data.nombre}` : 'Aún no tienes sellos registrados';
+    document.getElementById('stamps-count').textContent = `${sellos} / 6 sellos acumulados`;
+
+    let grid = '';
+    for (let i = 1; i <= 6; i++) {
+      const ok = i <= sellos;
+      grid += `<div class="stamp ${ok ? 'filled' : ''}">${ok ? '✂️' : i}<span style="font-size:10px; margin-top:4px;">${i === 6 ? 'GRATIS' : 'CORTE'}</span></div>`;
+    }
+    document.getElementById('stamps-grid').innerHTML = grid;
+    document.getElementById('btn-canjear').style.display = sellos >= 6 ? 'block' : 'none';
+  }
+
+  async function canjearPremio() {
+    const tel = document.getElementById('stamps-tel').value.trim();
+    const { data } = await db.rpc('canjear_premio_sellos', { p_telefono: tel });
+    if (data) {
+      alert('¡Premio canjeado con éxito! Muestra esta pantalla al barbero.');
+      consultarSellos();
+    }
+  }
+
+  // Navegación
+  function cambiarVista(vista) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(`view-${vista}`).classList.add('active');
+    const navBtn = document.getElementById(`nav-${vista}`);
+    if (navBtn) navBtn.classList.add('active');
+    if (vista === 'stamps') consultarSellos();
+  }
+
+  // Panel Admin
+  function abrirAdmin() {
+    const pin = prompt('Ingresa el PIN del barbero (Demo: 1234):');
+    if (pin !== PIN_ADMIN) {
+      if (pin !== null) alert('PIN incorrecto');
+      return;
+    }
+    cambiarVista('admin');
+    cargarAgendaAdmin();
+  }
+
+  async function cargarAgendaAdmin() {
+    const cont = document.getElementById('admin-list');
+    cont.innerHTML = '<p class="sub">Cargando citas...</p>';
+    const hoy = new Date().toISOString().split('T')[0];
+
+    const { data } = await db
+      .from('citas')
+      .select('*, barberos(nombre), servicios(nombre, precio)')
+      .gte('fecha', hoy)
+      .order('fecha', { ascending: true })
+      .order('hora', { ascending: true });
+
+    if (!data || !data.length) {

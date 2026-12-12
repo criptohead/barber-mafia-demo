@@ -268,21 +268,52 @@
     document.getElementById('install-banner').style.display = 'none';
   });
 
-  // Inicialización
-  window.addEventListener('DOMContentLoaded', async () => {
-    const savedName = localStorage.getItem('bm_nombre');
-    const savedTel = localStorage.getItem('bm_tel');
-    if (savedName) document.getElementById('inp-nombre').value = savedName;
-    if (savedTel) {
-      document.getElementById('inp-tel').value = savedTel;
-      document.getElementById('stamps-tel').value = savedTel;
-    }
+ // Inicialización blindada contra bloqueos de red
+window.addEventListener('DOMContentLoaded', async () => {
+  // Garantiza que el splash desaparezca máximo en 1.5s aunque haya lentitud
+  setTimeout(() => {
+    const sp = document.getElementById('splash');
+    if (sp) sp.classList.add('hide');
+  }, 1500);
 
+  const savedName = localStorage.getItem('bm_nombre');
+  const savedTel = localStorage.getItem('bm_tel');
+  if (savedName) document.getElementById('inp-nombre').value = savedName;
+  if (savedTel) {
+    document.getElementById('inp-tel').value = savedTel;
+    document.getElementById('stamps-tel').value = savedTel;
+  }
+
+  try {
     await cargarCatalogo();
-    setTimeout(() => document.getElementById('splash').classList.add('hide'), 700);
-  });
+  } catch (err) {
+    console.error('Error conectando con Supabase:', err);
+    alert('Error de conexión con la base de datos: ' + (err.message || err));
+  } finally {
+    document.getElementById('splash').classList.add('hide');
+  }
+});
 
-  async function cargarCatalogo() {
+async function cargarCatalogo() {
+  const [resB, resS] = await Promise.all([
+    db.from('barberos').select('*').eq('activo', true).order('orden'),
+    db.from('servicios').select('*').eq('activo', true).order('orden')
+  ]);
+  if (resB.error) throw resB.error;
+  if (resS.error) throw resS.error;
+
+  barberos = resB.data || [];
+  servicios = resS.data || [];
+  if (barberos.length) {
+    selBarbero = barberos[0];
+    renderBarberos();
+  }
+  if (servicios.length) {
+    selServicio = servicios[0];
+    renderServicios();
+  }
+  renderDias();
+}
     const [resB, resS] = await Promise.all([
       db.from('barberos').select('*').eq('activo', true).order('orden'),
       db.from('servicios').select('*').eq('activo', true).order('orden')

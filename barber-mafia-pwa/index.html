@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ff5500" />
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="icon" type="image/jpeg" href="/icon.jpg" />
   <title>BARBER MAFIA | Sistema VIP</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -26,9 +26,10 @@
     body { background: #050506; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
     .app { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; position: relative; border-left: 1px solid #1a1a20; border-right: 1px solid #1a1a20; padding-bottom: 84px; }
     
-    header { padding: 16px 18px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(11, 11, 13, 0.94); backdrop-filter: blur(10px); z-index: 25; }
-    .brand { font-weight: 900; font-size: 18px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+    header { padding: 14px 18px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(11, 11, 13, 0.94); backdrop-filter: blur(10px); z-index: 25; }
+    .brand { font-weight: 900; font-size: 18px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); box-shadow: 0 0 10px var(--accent-glow); flex-shrink: 0; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); flex-shrink: 0; }
     .status-dot.closed { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
     .staff-btn { display: none; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     
@@ -119,6 +120,7 @@
   <header>
     <div class="brand" onclick="registrarToqueLogo()">
       <div id="store-dot" class="status-dot"></div>
+      <img src="/icon.jpg" alt="Logo Barber Mafia" class="brand-logo" />
       <span id="header-title" style="color:#fff;">BARBER <span style="color:var(--accent)">MAFIA</span></span>
     </div>
     <button class="staff-btn" id="btn-staff-access" onclick="cerrarSesionStaff()">Salir</button>
@@ -602,7 +604,6 @@
   async function cargarHorasDisponibles() {
     const grid = document.getElementById('hours-grid');
     grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:16px;">Consultando disponibilidad...</div>';
-    // Lee solo la vista citas_ocupadas (no expone nombres ni teléfonos de clientes)
     const { data } = await db.from('citas_ocupadas').select('hora').eq('barbero_id', selBarbero.id).eq('fecha', selFecha);
     const ocupadas = (data || []).map(c => c.hora);
     const bloqueosBarbero = (selBarbero.bloqueos || []).filter(b => b.startsWith(selFecha + '_')).map(b => b.split('_')[1]);
@@ -792,6 +793,7 @@
       alert(data?.error || error?.message || 'PIN incorrecto.');
       return;
     }
+
     staffPinSession = pin;
     staffRole = data.rol;
     cerrarModales();

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ff5500" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <title>BARBER MAFIA | Reservas VIP</title>
+  <title>BARBER MAFIA | Sistema VIP</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -14,126 +14,102 @@
       --card: #151519;
       --card-2: #1e1e24;
       --accent: #ff5500;
-      --accent-glow: rgba(255, 85, 0, 0.4);
+      --accent-glow: rgba(255, 85, 0, 0.35);
       --text: #f5f5f7;
       --muted: #9a9aa6;
       --border: #2a2a33;
       --success: #22c55e;
       --danger: #ef4444;
+      --gold: #eab308;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #050506; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
-    .app { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; position: relative; border-left: 1px solid #1a1a20; border-right: 1px solid #1a1a20; padding-bottom: 84px; }
-    header { padding: 18px 20px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(11, 11, 13, 0.92); backdrop-filter: blur(10px); z-index: 20; }
-    .brand { font-weight: 900; font-size: 19px; letter-spacing: 0.5px; }
+    .app { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; position: relative; border-left: 1px solid #1a1a20; border-right: 1px solid #1a1a20; padding-bottom: 84px; }
+    
+    header { padding: 16px 18px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(11, 11, 13, 0.94); backdrop-filter: blur(10px); z-index: 25; }
+    .brand { font-weight: 900; font-size: 18px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
     .brand span { color: var(--accent); }
-    .admin-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--muted); padding: 6px 11px; border-radius: 10px; font-size: 12px; cursor: pointer; }
-    .view { display: none; padding: 18px 18px 24px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .status-dot.closed { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .staff-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    
+    .view { display: none; padding: 18px 16px 24px; }
     .view.active { display: block; }
-    .steps { display: flex; gap: 6px; margin-bottom: 18px; }
+    .steps { display: flex; gap: 6px; margin-bottom: 16px; }
     .step-bar { flex: 1; height: 4px; border-radius: 4px; background: var(--card-2); }
     .step-bar.done { background: var(--accent); }
     h2 { font-size: 20px; margin-bottom: 4px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    h3 { font-size: 16px; margin-bottom: 8px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
+    /* Banner Cerrado */
+    .closed-banner { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--danger); color: #fca5a5; padding: 12px 14px; border-radius: 14px; font-size: 13px; margin-bottom: 14px; display: none; }
 
     /* Barber Card Premium Animada */
-    .barber-card { 
-      background: radial-gradient(circle at top, #24140d 0%, var(--card) 75%); 
-      border: 2px solid var(--accent); 
-      border-radius: 22px; 
-      padding: 22px 18px; 
-      text-align: center; 
-      margin-bottom: 16px; 
-      box-shadow: 0 12px 30px var(--accent-glow);
-      position: relative;
-    }
-    .barber-badge {
-      display: inline-block;
-      background: rgba(255, 85, 0, 0.16);
-      border: 1px solid rgba(255, 85, 0, 0.4);
-      color: #ff884d;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-    .avatar-wrap {
-      width: 120px;
-      height: 120px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      padding: 4px;
-      background: linear-gradient(135deg, #ff5500, #ffaa00, #ff5500);
-      background-size: 200% 200%;
-      animation: neonSpin 3s linear infinite, floatAvatar 3.5s ease-in-out infinite;
-      box-shadow: 0 0 22px var(--accent-glow);
-    }
-    .avatar { 
-      width: 100%; 
-      height: 100%; 
-      border-radius: 50%; 
-      background: #151519; 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      font-size: 32px; 
-      font-weight: 900; 
-      color: #fff; 
-      overflow: hidden;
-    }
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    @keyframes neonSpin {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes floatAvatar {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
+    .barber-card { background: radial-gradient(circle at top, #24140d 0%, var(--card) 75%); border: 2px solid var(--accent); border-radius: 22px; padding: 20px 16px; text-align: center; margin-bottom: 14px; box-shadow: 0 10px 28px var(--accent-glow); }
+    .barber-badge { display: inline-block; background: rgba(255, 85, 0, 0.16); border: 1px solid rgba(255, 85, 0, 0.4); color: #ff884d; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.7px; }
+    .avatar-wrap { width: 112px; height: 112px; margin: 0 auto 12px; border-radius: 50%; padding: 4px; background: linear-gradient(135deg, #ff5500, #ffaa00, #ff5500); background-size: 200% 200%; animation: neonSpin 3s linear infinite, floatAvatar 3.5s ease-in-out infinite; box-shadow: 0 0 20px var(--accent-glow); }
+    .avatar { width: 100%; height: 100%; border-radius: 50%; background: #151519; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color: #fff; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes neonSpin { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes floatAvatar { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
 
-    .barber-pills { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
-    .pill { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .barber-pills, .tabs-row { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+    .pill { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 8px 13px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .service-item { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    
+    .service-item { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 13px 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .service-item.selected { border-color: var(--accent); background: #1c1512; }
     .service-price { color: var(--accent); font-weight: 800; font-size: 16px; }
-    .days-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
-    .day-chip { min-width: 64px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; }
+    
+    .days-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .day-chip { min-width: 62px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; }
     .day-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .hours-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
-    .hour-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 11px 6px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .hours-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .hour-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 11px 6px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
     .hour-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .hour-btn:disabled { opacity: 0.32; text-decoration: line-through; cursor: not-allowed; background: #111; }
+    .hour-btn:disabled { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; background: #111; }
+    
     .input-group { margin-bottom: 12px; }
     .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
-    .input-group input { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 13px 14px; border-radius: 12px; font-size: 15px; outline: none; }
-    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .input-group input, .input-group select { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 12px 13px; border-radius: 12px; font-size: 14px; outline: none; }
+    
+    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 14px; border-radius: 14px; font-size: 14px; font-weight: 800; cursor: pointer; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); margin-top: 8px; }
-    .btn-whatsapp { background: #25d366; color: #fff; border: none; padding: 14px; border-radius: 14px; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; cursor: pointer; width: 100%; }
-    .summary-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-    .sum-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; width: auto; }
+    .btn-whatsapp { background: #25d366; color: #fff; border: none; padding: 13px; border-radius: 14px; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; cursor: pointer; width: 100%; text-decoration: none; }
+    
+    .summary-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .sum-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
     .sum-row:last-child { border-bottom: none; }
+    
+    /* KPI Cards & Dashboards */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi-val { font-size: 20px; font-weight: 900; color: var(--accent); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--success); margin-top: 2px; }
+
     .ticket-card { background: linear-gradient(160deg, #1b1b22, #111115); border: 2px solid var(--accent); border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 14px; }
     .ticket-code { display: inline-block; background: var(--accent); color: #fff; font-weight: 900; padding: 4px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
-    .stamps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .stamps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
     .stamp { aspect-ratio: 1; border-radius: 18px; background: var(--card); border: 2px dashed var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); }
     .stamp.filled { border-style: solid; border-color: var(--accent); background: rgba(255, 85, 0, 0.14); color: #fff; }
-    .cita-admin { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    
+    .cita-admin { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
     .badge.confirmada { background: rgba(255, 85, 0, 0.2); color: var(--accent); }
     .badge.completada { background: rgba(34, 197, 94, 0.2); color: var(--success); }
     .badge.cancelada { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-    nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: rgba(15, 15, 19, 0.96); border-top: 1px solid var(--border); display: flex; z-index: 30; }
+    .badge.walkin { background: rgba(234, 179, 8, 0.2); color: var(--gold); }
+
+    /* Modal */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid var(--accent); border-radius: 20px; width: 100%; max-width: 390px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+
+    nav { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: rgba(15, 15, 19, 0.96); border-top: 1px solid var(--border); display: flex; z-index: 30; }
     nav button { flex: 1; background: none; border: none; color: var(--muted); padding: 12px 6px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     nav button.active { color: var(--accent); }
   </style>
@@ -142,11 +118,17 @@
 
 <div class="app">
   <header>
-    <div class="brand">BARBER <span>MAFIA</span></div>
-    <button class="admin-btn" onclick="abrirAdmin()">Panel Barbero</button>
+    <div class="brand">
+      <div id="store-dot" class="status-dot"></div>
+      <span id="header-title" style="color:#fff;">BARBER <span style="color:var(--accent)">MAFIA</span></span>
+    </div>
+    <button class="staff-btn" id="btn-staff-access" onclick="abrirModalLogin()">Acceso Staff</button>
   </header>
 
+  <!-- ==================== VISTA CLIENTE: RESERVAS ==================== -->
   <section id="view-book" class="view active">
+    <div id="closed-banner" class="closed-banner"></div>
+
     <div class="steps">
       <div class="step-bar done" id="sb-1"></div>
       <div class="step-bar" id="sb-2"></div>
@@ -159,7 +141,7 @@
       <p class="sub" id="status-msg">Conectando catálogo...</p>
       <div id="barber-preview" class="barber-card"></div>
       <div id="barber-pills" class="barber-pills"></div>
-      <button class="btn" onclick="irPaso(2)">Continuar con este barbero →</button>
+      <button class="btn" id="btn-step1-next" onclick="irPaso(2)">Continuar con este barbero →</button>
     </div>
 
     <div id="step-2" style="display:none">
@@ -172,7 +154,7 @@
 
     <div id="step-3" style="display:none">
       <h2>Fecha y Turno</h2>
-      <p class="sub">Los horarios ocupados se bloquean automáticamente</p>
+      <p class="sub">Horarios bloqueados o reservados no disponibles</p>
       <div id="days-row" class="days-row"></div>
       <div id="hours-grid" class="hours-grid"></div>
       <button class="btn" id="btn-to-4" disabled onclick="irPaso(4)">Confirmar datos →</button>
@@ -181,14 +163,14 @@
 
     <div id="step-4" style="display:none">
       <h2>Confirma tu Reserva</h2>
-      <p class="sub">Revisa tu turno y suma 1 sello de fidelidad</p>
+      <p class="sub">Revisa tu turno y suma 1 sello VIP al completar</p>
       <div class="summary-box" id="summary-box"></div>
       <div class="input-group">
         <label>Tu Nombre</label>
         <input type="text" id="inp-nombre" placeholder="Ej. Carlos Pérez" />
       </div>
       <div class="input-group">
-        <label>Tu Celular (Para tus sellos y recordatorio)</label>
+        <label>Tu Celular (Para tus sellos y WhatsApp)</label>
         <input type="tel" id="inp-tel" placeholder="Ej. 3101234567" />
       </div>
       <button class="btn" id="btn-confirmar" onclick="confirmarCita()">RESERVAR TURNO AHORA</button>
@@ -202,16 +184,14 @@
         <p class="sub" style="margin-bottom:14px;">Presenta este pase al llegar a la barbería</p>
         <div class="summary-box" id="tk-details" style="text-align:left; margin-bottom:14px;"></div>
         <canvas id="ticket-canvas" width="600" height="340" style="display:none;"></canvas>
-        <button class="btn-whatsapp" onclick="compartirWhatsApp()">
-          <svg style="width:20px; height:20px; fill:currentColor;" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.513 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.734-1.455L0 24zm6.59-4.846c1.66.986 3.288 1.498 5.352 1.499 5.485 0 9.947-4.46 9.951-9.94a9.915 9.915 0 0 0-2.915-7.054 9.9 9.9 0 0 0-7.042-2.916c-5.484 0-9.95 4.46-9.954 9.94-.001 2.126.561 4.195 1.63 5.969l-.996 3.637 3.731-.979zm12.181-4.707c-.312-.156-1.848-.912-2.135-1.017-.286-.105-.495-.156-.703.156-.208.312-.806 1.017-.988 1.225-.182.208-.364.234-.676.078-.312-.156-1.318-.486-2.511-1.549-.928-.828-1.554-1.85-1.736-2.162-.182-.312-.019-.481.137-.636.141-.14.312-.364.468-.546.156-.182.208-.312.312-.52.104-.208.052-.39-.026-.546-.078-.156-.703-1.693-.962-2.317-.253-.61-.51-.527-.703-.537-.182-.01-.39-.01-.598-.01-.208 0-.546.078-.832.39-.286.312-1.092 1.066-1.092 2.6 0 1.534 1.118 3.016 1.274 3.224.156.208 2.2 3.36 5.329 4.712.744.321 1.325.513 1.777.656.748.238 1.429.205 1.968.125.6-.09 1.848-.755 2.109-1.485.26-.73.26-1.353.182-1.485-.078-.13-.286-.208-.598-.364z"/></svg>
-          Enviar Pase por WhatsApp
-        </button>
+        <button class="btn-whatsapp" onclick="chatBarberoWhatsApp()">💬 Chatear con el Barbero en WhatsApp</button>
         <button class="btn" onclick="descargarTicketPNG()">Descargar Pase (PNG)</button>
         <button class="btn btn-sec" onclick="reiniciarReserva()">Hacer otra reserva</button>
       </div>
     </div>
   </section>
 
+  <!-- ==================== VISTA CLIENTE: SELLOS ==================== -->
   <section id="view-stamps" class="view">
     <h2>Mis Sellos VIP</h2>
     <p class="sub">Completa 6 cortes y reclama <strong>Arreglo de Barba o Corte Gratis</strong></p>
@@ -227,21 +207,200 @@
     </div>
   </section>
 
+  <!-- ==================== VISTA BARBERO (SOLO LO SUYO) ==================== -->
+  <section id="view-barber" class="view">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div>
+        <h2 id="b-panel-title">Mi Panel</h2>
+        <p class="sub" id="b-panel-sub" style="margin-bottom:0;">Producción y agenda personal</p>
+      </div>
+      <button class="btn btn-sm" style="background:var(--gold); color:#000;" onclick="abrirModalWalkin('barber')">+ Corte Sin Cita</button>
+    </div>
+
+    <!-- Selector Periodo Barbero -->
+    <div class="tabs-row" id="b-period-tabs">
+      <button class="pill active" onclick="cambiarPeriodoBarbero('day', this)">Hoy</button>
+      <button class="pill" onclick="cambiarPeriodoBarbero('week', this)">Semana</button>
+      <button class="pill" onclick="cambiarPeriodoBarbero('month', this)">Mes</button>
+      <button class="pill" onclick="cambiarPeriodoBarbero('year', this)">Año</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Mis Cortes</div>
+        <div class="kpi-val" id="b-kpi-count">0</div>
+        <div class="kpi-sub" id="b-kpi-total">$0 vendido</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Mi Comisión</div>
+        <div class="kpi-val" style="color:var(--success);" id="b-kpi-comm">$0</div>
+        <div class="kpi-sub" id="b-kpi-pct">50% asignado</div>
+      </div>
+    </div>
+
+    <!-- Subtabs Barbero: Agenda vs Bloquear Horario -->
+    <div class="tabs-row">
+      <button class="pill active" id="btab-agenda" onclick="switchBarberSubtab('agenda')">Mi Agenda</button>
+      <button class="pill" id="btab-bloqueos" onclick="switchBarberSubtab('bloqueos')">Bloquear Horas</button>
+    </div>
+
+    <div id="b-sec-agenda">
+      <div id="b-agenda-list"></div>
+    </div>
+
+    <div id="b-sec-bloqueos" style="display:none;">
+      <div class="summary-box">
+        <h3>Bloquear Horario Libre / Almuerzo</h3>
+        <p class="sub">Los clientes no podrán agendar en las horas marcadas.</p>
+        <div class="input-group">
+          <label>Fecha</label>
+          <input type="date" id="b-block-date" onchange="renderBloqueosBarbero()" />
+        </div>
+        <div id="b-block-hours" class="hours-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VISTA ADMIN / DUEÑO (CONTROL TOTAL) ==================== -->
   <section id="view-admin" class="view">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <div>
-        <h2>Agenda del Día</h2>
-        <p class="sub" style="margin-bottom:0;">Gestión en tiempo real</p>
+        <h2>Control Maestro</h2>
+        <p class="sub" style="margin-bottom:0;">Administración total del local</p>
       </div>
-      <button class="admin-btn" onclick="cargarAgendaAdmin()">Actualizar</button>
+      <button class="btn btn-sm" style="background:var(--gold); color:#000;" onclick="abrirModalWalkin('admin')">+ Corte Rápido</button>
     </div>
-    <div id="admin-list"></div>
+
+    <!-- Interruptor Abierto / Cerrado -->
+    <div class="summary-box" style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <strong id="adm-store-label" style="font-size:14px;">Local Abierto</strong>
+        <div style="font-size:11px; color:var(--muted);">Controla reservas en tiempo real</div>
+      </div>
+      <button class="btn btn-sm" id="adm-toggle-store" onclick="toggleEstadoLocal()">Cambiar</button>
+    </div>
+
+    <!-- Navegación Admin -->
+    <div class="tabs-row">
+      <button class="pill active" id="atab-ventas" onclick="switchAdminTab('ventas')">Ventas</button>
+      <button class="pill" id="atab-agenda" onclick="switchAdminTab('agenda')">Calendario</button>
+      <button class="pill" id="atab-equipo" onclick="switchAdminTab('equipo')">Barberos</button>
+      <button class="pill" id="atab-clientes" onclick="switchAdminTab('clientes')">Clientes</button>
+    </div>
+
+    <!-- 1. VENTAS TOTALES Y POR BARBERO -->
+    <div id="adm-sec-ventas">
+      <div class="tabs-row" id="adm-period-tabs">
+        <button class="pill active" onclick="cambiarPeriodoAdmin('day', this)">Hoy</button>
+        <button class="pill" onclick="cambiarPeriodoAdmin('week', this)">Semana</button>
+        <button class="pill" onclick="cambiarPeriodoAdmin('month', this)">Mes</button>
+        <button class="pill" onclick="cambiarPeriodoAdmin('year', this)">Año</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Cortes</div>
+          <div class="kpi-val" id="adm-kpi-count">0</div>
+          <div class="kpi-sub" id="adm-kpi-gross">$0 bruto</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Ganancia Local</div>
+          <div class="kpi-val" style="color:var(--success);" id="adm-kpi-net">$0</div>
+          <div class="kpi-sub" id="adm-kpi-comm">Comisiones: $0</div>
+        </div>
+      </div>
+
+      <h3>Rendimiento por Barbero</h3>
+      <div id="adm-barber-breakdown"></div>
+    </div>
+
+    <!-- 2. CALENDARIO GLOBAL CON FILTRO POR BARBERO -->
+    <div id="adm-sec-agenda" style="display:none;">
+      <div class="input-group" style="display:flex; gap:8px;">
+        <select id="adm-filter-barber" onchange="cargarAgendaAdmin()">
+          <option value="ALL">Todos los barberos</option>
+        </select>
+        <select id="adm-filter-range" onchange="cargarAgendaAdmin()">
+          <option value="day">Hoy</option>
+          <option value="week">Esta Semana</option>
+          <option value="month">Este Mes</option>
+          <option value="year">Este Año</option>
+        </select>
+      </div>
+      <div id="adm-agenda-list"></div>
+    </div>
+
+    <!-- 3. GESTIÓN DE BARBEROS (AGREGAR / EDITAR / ACTIVAR) -->
+    <div id="adm-sec-equipo" style="display:none;">
+      <button class="btn" style="margin-bottom:12px;" onclick="abrirModalBarbero()">+ Agregar Nuevo Barbero</button>
+      <div id="adm-barbers-list"></div>
+    </div>
+
+    <!-- 4. CLIENTES REGISTRADOS E HISTORIAL -->
+    <div id="adm-sec-clientes" style="display:none;">
+      <div class="input-group">
+        <input type="text" id="adm-search-client" placeholder="Buscar cliente por nombre o celular..." oninput="renderClientesAdmin()" />
+      </div>
+      <div id="adm-clients-list"></div>
+    </div>
   </section>
 
-  <nav>
+  <!-- NAVEGACIÓN INFERIOR -->
+  <nav id="bottom-nav">
     <button id="nav-book" class="active" onclick="cambiarVista('book')">✂️<span>Reservar</span></button>
     <button id="nav-stamps" onclick="cambiarVista('stamps')">🏆<span>Mis Sellos</span></button>
   </nav>
+</div>
+
+<!-- MODAL LOGIN STAFF -->
+<div class="modal-bg" id="modal-login">
+  <div class="modal-box">
+    <h2>Acceso Equipo</h2>
+    <p class="sub">Ingresa tu PIN personal de barbero o el PIN Maestro de administración.</p>
+    <div class="input-group">
+      <input type="password" id="inp-staff-pin" maxlength="6" placeholder="••••" style="text-align:center; font-size:22px; letter-spacing:6px;" />
+    </div>
+    <button class="btn" onclick="procesarLoginStaff()">Ingresar</button>
+    <button class="btn btn-sec" onclick="cerrarModales()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL CORTE SIN CITA (WALK-IN) -->
+<div class="modal-bg" id="modal-walkin">
+  <div class="modal-box">
+    <h2>Registrar Corte Sin Cita</h2>
+    <p class="sub">Suma inmediatamente a la caja y estadísticas del día.</p>
+    <div class="input-group" id="wk-barber-wrap">
+      <label>Barbero que atendió</label>
+      <select id="wk-barber"></select>
+    </div>
+    <div class="input-group">
+      <label>Servicio realizado</label>
+      <select id="wk-service"></select>
+    </div>
+    <div class="input-group">
+      <label>Nombre Cliente (Opcional)</label>
+      <input type="text" id="wk-client" placeholder="Cliente de paso" />
+    </div>
+    <button class="btn" onclick="guardarWalkin()">Registrar Venta Ahora</button>
+    <button class="btn btn-sec" onclick="cerrarModales()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL CREAR / EDITAR BARBERO (ADMIN) -->
+<div class="modal-bg" id="modal-barber-form">
+  <div class="modal-box">
+    <h2 id="bf-title">Editar Barbero</h2>
+    <input type="hidden" id="bf-id" />
+    <div class="input-group"><label>Nombre</label><input type="text" id="bf-nombre" placeholder="Ej. Carlos 'El Patrón'" /></div>
+    <div class="input-group"><label>Especialidad</label><input type="text" id="bf-esp" placeholder="Ej. Degradados & Barba" /></div>
+    <div class="input-group"><label>PIN de Acceso (4 dígitos)</label><input type="text" id="bf-pin" maxlength="6" placeholder="Ej. 5555" /></div>
+    <div class="input-group"><label>Porcentaje Comisión (%)</label><input type="number" id="bf-comm" value="50" min="0" max="100" /></div>
+    <div class="input-group"><label>WhatsApp Barbero (con 57)</label><input type="tel" id="bf-tel" placeholder="573101234567" /></div>
+    <div class="input-group"><label>URL Avatar 3D (Supabase Storage)</label><input type="text" id="bf-foto" placeholder="https://..." /></div>
+    <button class="btn" onclick="guardarBarberoAdmin()">Guardar Barbero</button>
+    <button class="btn btn-sec" onclick="cerrarModales()">Cancelar</button>
+  </div>
 </div>
 
 <script>
@@ -251,29 +410,30 @@
 
   const SUPABASE_URL = 'https://fbplexzloqazeysvqvem.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_cppQfvfhE3WQOGIhD1093Q_LTqodREJ';
-  const PIN_ADMIN = '1234';
 
   let db = null;
+  let config = { abierto: true, mensaje_cierre: '', pin_admin: '9999', whatsapp_negocio: '573100000000' };
   let barberos = [];
+  let todosBarberos = [];
   let servicios = [];
-  let citasOcupadas = [];
   let selBarbero = null;
   let selServicio = null;
   let selFecha = null;
   let selHora = null;
   let ultimoTicket = null;
 
+  // Estado de sesión Staff
+  let staffRole = null; // 'admin' | 'barber'
+  let loggedBarber = null;
+  let bPeriod = 'day';
+  let admPeriod = 'day';
+  let clientesCache = [];
+
   const HORARIOS = ['09:00', '09:45', '10:30', '11:15', '12:00', '14:00', '14:45', '15:30', '16:15', '17:00', '17:45', '18:30', '19:15'];
 
   window.addEventListener('DOMContentLoaded', async () => {
-    const st = document.getElementById('status-msg');
     try {
-      if (!window.supabase) {
-        st.textContent = 'Error: No cargó la librería de Supabase.';
-        return;
-      }
       db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
       const savedName = localStorage.getItem('bm_nombre');
       const savedTel = localStorage.getItem('bm_tel');
       if (savedName) document.getElementById('inp-nombre').value = savedName;
@@ -281,33 +441,35 @@
         document.getElementById('inp-tel').value = savedTel;
         document.getElementById('stamps-tel').value = savedTel;
       }
-
-      await cargarCatalogo();
+      await cargarDatosIniciales();
     } catch (err) {
-      st.style.color = '#ef4444';
-      st.textContent = 'Error BD: ' + (err.message || JSON.stringify(err));
+      document.getElementById('status-msg').textContent = 'Error de conexión: ' + err.message;
     }
   });
 
-  async function cargarCatalogo() {
-    const st = document.getElementById('status-msg');
-    const [resB, resS] = await Promise.all([
-      db.from('barberos').select('*').eq('activo', true).order('orden'),
+  async function cargarDatosIniciales() {
+    const [resCfg, resB, resS] = await Promise.all([
+      db.from('configuracion').select('*').eq('id', 1).maybeSingle(),
+      db.from('barberos').select('*').order('orden'),
       db.from('servicios').select('*').eq('activo', true).order('orden')
     ]);
-    if (resB.error) throw resB.error;
-    if (resS.error) throw resS.error;
 
-    barberos = resB.data || [];
-    servicios = resS.data || [];
-
-    if (!barberos.length) {
-      st.textContent = 'Conectado, pero no hay barberos activos en Supabase.';
-      return;
+    if (resCfg.data) {
+      config = resCfg.data;
+      aplicarEstadoLocalUI();
     }
 
+    todosBarberos = resB.data || [];
+    barberos = todosBarberos.filter(b => b.activo);
+    servicios = resS.data || [];
+
+    const st = document.getElementById('status-msg');
+    if (!barberos.length) {
+      st.textContent = 'No hay barberos activos en este momento.';
+      return;
+    }
     st.textContent = 'Selecciona el especialista para tu corte';
-    selBarbero = barberos[0];
+    if (!selBarbero || !barberos.find(b => b.id === selBarbero.id)) selBarbero = barberos[0];
     renderBarberos();
 
     if (servicios.length) {
@@ -317,27 +479,35 @@
     renderDias();
   }
 
+  function aplicarEstadoLocalUI() {
+    const dot = document.getElementById('store-dot');
+    const banner = document.getElementById('closed-banner');
+    const btnNext = document.getElementById('btn-step1-next');
+    if (config.abierto) {
+      dot.classList.remove('closed');
+      banner.style.display = 'none';
+      btnNext.disabled = false;
+    } else {
+      dot.classList.add('closed');
+      banner.style.display = 'block';
+      banner.innerHTML = `<strong>🔴 Barbería Cerrada:</strong> ${config.mensaje_cierre || 'Vuelve pronto para agendar.'}`;
+    }
+  }
+
+  /* ==================== CLIENTE: FLUJO DE RESERVA ==================== */
   function renderBarberos() {
     const prev = document.getElementById('barber-preview');
     const iniciales = selBarbero.nombre.replace(/"/g, '').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
-    const avatarContenido = selBarbero.foto_url 
-      ? `<img src="${selBarbero.foto_url}" alt="${selBarbero.nombre}" />` 
-      : iniciales;
+    const avatarHtml = selBarbero.foto_url ? `<img src="${selBarbero.foto_url}" alt="${selBarbero.nombre}" />` : iniciales;
 
     prev.innerHTML = `
       <div class="barber-badge">★ Especialista Barber Mafia</div>
-      <div class="avatar-wrap">
-        <div class="avatar">${avatarContenido}</div>
-      </div>
+      <div class="avatar-wrap"><div class="avatar">${avatarHtml}</div></div>
       <h3 style="font-size:20px; font-weight:800; margin-bottom:4px;">${selBarbero.nombre}</h3>
       <div style="color:var(--accent); font-size:13px; font-weight:600;">${selBarbero.especialidad}</div>
     `;
-
-    const pills = document.getElementById('barber-pills');
-    pills.innerHTML = barberos.map(b => `
-      <button class="pill ${b.id === selBarbero.id ? 'active' : ''}" onclick="seleccionarBarbero('${b.id}')">
-        ${b.nombre.split(' ')[0]}
-      </button>
+    document.getElementById('barber-pills').innerHTML = barberos.map(b => `
+      <button class="pill ${b.id === selBarbero.id ? 'active' : ''}" onclick="seleccionarBarbero('${b.id}')">${b.nombre.split(' ')[0]}</button>
     `).join('');
   }
 
@@ -347,8 +517,7 @@
   }
 
   function renderServicios() {
-    const list = document.getElementById('services-list');
-    list.innerHTML = servicios.map(s => `
+    document.getElementById('services-list').innerHTML = servicios.map(s => `
       <div class="service-item ${s.id === selServicio.id ? 'selected' : ''}" onclick="seleccionarServicio('${s.id}')">
         <div style="padding-right:10px;">
           <div style="font-weight:700; font-size:15px;">${s.nombre}</div>
@@ -394,17 +563,13 @@
   async function cargarHorasDisponibles() {
     const grid = document.getElementById('hours-grid');
     grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:16px;">Consultando disponibilidad...</div>';
-    const { data } = await db
-      .from('citas')
-      .select('hora')
-      .eq('barbero_id', selBarbero.id)
-      .eq('fecha', selFecha)
-      .neq('estado', 'cancelada');
+    const { data } = await db.from('citas').select('hora').eq('barbero_id', selBarbero.id).eq('fecha', selFecha).neq('estado', 'cancelada');
+    const ocupadas = (data || []).map(c => c.hora);
+    const bloqueosBarbero = (selBarbero.bloqueos || []).filter(b => b.startsWith(selFecha + '_')).map(b => b.split('_')[1]);
 
-    citasOcupadas = (data || []).map(c => c.hora);
     grid.innerHTML = HORARIOS.map(h => {
-      const ocupado = citasOcupadas.includes(h);
-      return `<button class="hour-btn ${selHora === h ? 'active' : ''}" ${ocupado ? 'disabled' : ''} onclick="seleccionarHora('${h}')">${h}</button>`;
+      const noDisp = ocupadas.includes(h) || bloqueosBarbero.includes(h);
+      return `<button class="hour-btn ${selHora === h ? 'active' : ''}" ${noDisp ? 'disabled' : ''} onclick="seleccionarHora('${h}')">${h}</button>`;
     }).join('');
   }
 
@@ -435,14 +600,13 @@
   async function confirmarCita() {
     const nombre = document.getElementById('inp-nombre').value.trim();
     const telefono = document.getElementById('inp-tel').value.trim();
-    if (!nombre || telefono.length < 7) {
-      alert('Por favor escribe tu nombre y un número de celular válido.');
-      return;
-    }
+    if (!nombre || telefono.length < 7) return alert('Escribe tu nombre y un celular válido.');
+
     const btn = document.getElementById('btn-confirmar');
     btn.disabled = true;
     btn.textContent = 'Reservando...';
     const codigo = 'BM-' + Math.floor(1000 + Math.random() * 9000);
+
     const { error } = await db.from('citas').insert([{
       codigo_ticket: codigo,
       barbero_id: selBarbero.id,
@@ -450,19 +614,29 @@
       cliente_nombre: nombre,
       cliente_telefono: telefono,
       fecha: selFecha,
-      hora: selHora
+      hora: selHora,
+      precio_cobrado: selServicio.precio
     }]);
+
     btn.disabled = false;
     btn.textContent = 'RESERVAR TURNO AHORA';
     if (error) {
-      alert('Error al reservar o turno ocupado: ' + error.message);
-      irPaso(3);
-      return;
+      alert('Ese turno acaba de ser ocupado. Elige otra hora.');
+      return irPaso(3);
     }
+
     localStorage.setItem('bm_nombre', nombre);
     localStorage.setItem('bm_tel', telefono);
     document.getElementById('stamps-tel').value = telefono;
-    ultimoTicket = { codigo, nombre, telefono, barbero: selBarbero.nombre, servicio: selServicio.nombre, precio: Number(selServicio.precio).toLocaleString('es-CO'), fecha: selFecha, hora: selHora };
+    ultimoTicket = {
+      codigo, nombre, telefono,
+      barbero: selBarbero.nombre,
+      barberoTel: selBarbero.telefono || config.whatsapp_negocio,
+      servicio: selServicio.nombre,
+      precio: Number(selServicio.precio).toLocaleString('es-CO'),
+      fecha: selFecha, hora: selHora
+    };
+
     [1, 2, 3, 4].forEach(n => document.getElementById(`step-${n}`).style.display = 'none');
     document.getElementById('step-ticket').style.display = 'block';
     document.getElementById('tk-code').textContent = '#' + codigo;
@@ -474,47 +648,35 @@
     `;
   }
 
-  function compartirWhatsApp() {
+  function chatBarberoWhatsApp() {
     if (!ultimoTicket) return;
-    const texto = `💈 *BARBER MAFIA - RESERVA CONFIRMADA* 💈%0A%0A🎫 *Pase VIP:* #${ultimoTicket.codigo}%0A👤 *Cliente:* ${ultimoTicket.nombre}%0A💇‍♂️ *Barbero:* ${ultimoTicket.barbero}%0A✂️ *Servicio:* ${ultimoTicket.servicio}%0A📅 *Fecha:* ${ultimoTicket.fecha}%0A⏰ *Hora:* ${ultimoTicket.hora}%0A💰 *Total:* $${ultimoTicket.precio} COP%0A%0A_¡Te esperamos listo para tu corte!_`;
-    window.open(`https://wa.me/57${ultimoTicket.telefono}?text=${texto}`, '_blank');
+    const telDestino = (ultimoTicket.barberoTel || config.whatsapp_negocio || '').replace(/\D/g, '');
+    const msg = `Hola ${ultimoTicket.barbero}, soy *${ultimoTicket.nombre}*. Acabo de reservar el turno *#${ultimoTicket.codigo}* para el *${ultimoTicket.fecha} a las ${ultimoTicket.hora}* (${ultimoTicket.servicio}).`;
+    window.open(`https://wa.me/${telDestino}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
   function descargarTicketPNG() {
     if (!ultimoTicket) return;
     const canvas = document.getElementById('ticket-canvas');
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#0b0b0d';
-    ctx.fillRect(0, 0, 600, 340);
-    ctx.strokeStyle = '#ff5500';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(12, 12, 576, 316);
-    ctx.fillStyle = '#ff5500';
-    ctx.font = 'bold 26px sans-serif';
-    ctx.fillText('BARBER MAFIA • PASE VIP', 34, 56);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px sans-serif';
-    ctx.fillText('#' + ultimoTicket.codigo, 440, 56);
-    ctx.fillStyle = '#a0a0ab';
-    ctx.font = '18px sans-serif';
+    ctx.fillStyle = '#0b0b0d'; ctx.fillRect(0, 0, 600, 340);
+    ctx.strokeStyle = '#ff5500'; ctx.lineWidth = 6; ctx.strokeRect(12, 12, 576, 316);
+    ctx.fillStyle = '#ff5500'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('BARBER MAFIA • PASE VIP', 34, 56);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('#' + ultimoTicket.codigo, 440, 56);
+    ctx.fillStyle = '#a0a0ab'; ctx.font = '18px sans-serif';
     ctx.fillText(`Cliente: ${ultimoTicket.nombre}`, 34, 110);
     ctx.fillText(`Barbero: ${ultimoTicket.barbero}`, 34, 148);
     ctx.fillText(`Servicio: ${ultimoTicket.servicio}`, 34, 186);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px sans-serif';
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px sans-serif';
     ctx.fillText(`Fecha: ${ultimoTicket.fecha}  |  Hora: ${ultimoTicket.hora}`, 34, 240);
-    ctx.fillStyle = '#ff5500';
-    ctx.fillText(`Total: $${ultimoTicket.precio} COP`, 34, 286);
+    ctx.fillStyle = '#ff5500'; ctx.fillText(`Total: $${ultimoTicket.precio} COP`, 34, 286);
     const link = document.createElement('a');
     link.download = `Ticket-${ultimoTicket.codigo}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   }
 
-  function reiniciarReserva() {
-    selHora = null;
-    irPaso(1);
-  }
+  function reiniciarReserva() { selHora = null; irPaso(1); }
 
   async function consultarSellos() {
     const tel = document.getElementById('stamps-tel').value.trim();
@@ -535,12 +697,10 @@
   async function canjearPremio() {
     const tel = document.getElementById('stamps-tel').value.trim();
     const { data } = await db.rpc('canjear_premio_sellos', { p_telefono: tel });
-    if (data) {
-      alert('¡Premio canjeado con éxito! Muestra esta pantalla al barbero.');
-      consultarSellos();
-    }
+    if (data) { alert('¡Premio canjeado! Muéstralo en caja.'); consultarSellos(); }
   }
 
+  /* ==================== NAVEGACIÓN Y LOGIN STAFF ==================== */
   function cambiarVista(vista) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -550,54 +710,480 @@
     if (vista === 'stamps') consultarSellos();
   }
 
-  function abrirAdmin() {
-    const pin = prompt('Ingresa el PIN del barbero (Demo: 1234):');
-    if (pin !== PIN_ADMIN) {
-      if (pin !== null) alert('PIN incorrecto');
+  function abrirModalLogin() {
+    if (staffRole) {
+      // Cerrar sesión staff y volver a vista cliente
+      staffRole = null;
+      loggedBarber = null;
+      document.getElementById('btn-staff-access').textContent = 'Acceso Staff';
+      document.getElementById('bottom-nav').style.display = 'flex';
+      cambiarVista('book');
       return;
     }
-    cambiarVista('admin');
-    cargarAgendaAdmin();
+    document.getElementById('inp-staff-pin').value = '';
+    document.getElementById('modal-login').classList.add('open');
   }
 
-  async function cargarAgendaAdmin() {
-    const cont = document.getElementById('admin-list');
-    cont.innerHTML = '<p class="sub">Cargando citas...</p>';
+  function cerrarModales() {
+    document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
+  }
+
+  async function procesarLoginStaff() {
+    const pin = document.getElementById('inp-staff-pin').value.trim();
+    if (!pin) return;
+
+    if (pin === config.pin_admin) {
+      staffRole = 'admin';
+      cerrarModales();
+      document.getElementById('btn-staff-access').textContent = 'Salir Admin';
+      document.getElementById('bottom-nav').style.display = 'none';
+      cambiarVista('admin');
+      await inicializarPanelAdmin();
+      return;
+    }
+
+    const barberoMatch = todosBarberos.find(b => b.pin_acceso === pin && b.activo);
+    if (barberoMatch) {
+      staffRole = 'barber';
+      loggedBarber = barberoMatch;
+      cerrarModales();
+      document.getElementById('btn-staff-access').textContent = 'Salir Panel';
+      document.getElementById('bottom-nav').style.display = 'none';
+      cambiarVista('barber');
+      await inicializarPanelBarbero();
+      return;
+    }
+
+    alert('PIN incorrecto. Verifica tu código de acceso.');
+  }
+
+  /* ==================== UTILIDAD RANGOS DE FECHA ==================== */
+  function obtenerFechaInicio(periodo) {
+    const hoy = new Date();
+    if (periodo === 'day') return hoy.toISOString().split('T')[0];
+    if (periodo === 'week') {
+      const d = new Date(hoy);
+      const day = d.getDay() || 7;
+      d.setDate(d.getDate() - day + 1);
+      return d.toISOString().split('T')[0];
+    }
+    if (periodo === 'month') return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-01`;
+    if (periodo === 'year') return `${hoy.getFullYear()}-01-01`;
+    return hoy.toISOString().split('T')[0];
+  }
+
+  /* ==================== PANEL BARBERO ==================== */
+  async function inicializarPanelBarbero() {
+    document.getElementById('b-panel-title').textContent = loggedBarber.nombre.split(' ')[0];
+    document.getElementById('b-panel-sub').textContent = `Comisión asignada: ${loggedBarber.porcentaje_comision}%`;
+    document.getElementById('b-block-date').value = new Date().toISOString().split('T')[0];
+    await cargarStatsBarbero();
+    await cargarAgendaBarbero();
+  }
+
+  function cambiarPeriodoBarbero(p, btn) {
+    bPeriod = p;
+    document.querySelectorAll('#b-period-tabs .pill').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    cargarStatsBarbero();
+  }
+
+  async function cargarStatsBarbero() {
+    const inicio = obtenerFechaInicio(bPeriod);
+    const { data } = await db
+      .from('citas')
+      .select('precio_cobrado, servicios(precio)')
+      .eq('barbero_id', loggedBarber.id)
+      .eq('estado', 'completada')
+      .gte('fecha', inicio);
+
+    const lista = data || [];
+    const totalBruto = lista.reduce((acc, c) => acc + Number(c.precio_cobrado || c.servicios?.precio || 0), 0);
+    const pct = Number(loggedBarber.porcentaje_comision || 50);
+    const miComision = Math.round(totalBruto * (pct / 100));
+
+    document.getElementById('b-kpi-count').textContent = lista.length;
+    document.getElementById('b-kpi-total').textContent = `$${totalBruto.toLocaleString('es-CO')} vendido`;
+    document.getElementById('b-kpi-comm').textContent = `$${miComision.toLocaleString('es-CO')}`;
+    document.getElementById('b-kpi-pct').textContent = `${pct}% de comisión`;
+  }
+
+  async function cargarAgendaBarbero() {
+    const cont = document.getElementById('b-agenda-list');
+    cont.innerHTML = '<p class="sub">Cargando tus turnos...</p>';
     const hoy = new Date().toISOString().split('T')[0];
     const { data } = await db
       .from('citas')
-      .select('*, barberos(nombre), servicios(nombre, precio)')
+      .select('*, servicios(nombre, precio)')
+      .eq('barbero_id', loggedBarber.id)
       .gte('fecha', hoy)
       .order('fecha', { ascending: true })
       .order('hora', { ascending: true });
 
     if (!data || !data.length) {
-      cont.innerHTML = '<div class="summary-box">No hay citas programadas desde hoy.</div>';
+      cont.innerHTML = '<div class="summary-box">No tienes citas programadas desde hoy.</div>';
       return;
     }
+
+    cont.innerHTML = data.map(c => {
+      const telCliente = (c.cliente_telefono || '').replace(/\D/g, '');
+      const waMsg = encodeURIComponent(`Hola ${c.cliente_nombre}, te escribe ${loggedBarber.nombre} de Barber Mafia. Tu turno de las ${c.hora} ya está casi listo.`);
+      return `
+        <div class="cita-admin">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <strong>${c.fecha} • ${c.hora}</strong>
+            <div>
+              ${c.es_walkin ? '<span class="badge walkin">Sin Cita</span> ' : ''}
+              <span class="badge ${c.estado}">${c.estado}</span>
+            </div>
+          </div>
+          <div style="font-size:14px; font-weight:700;">${c.cliente_nombre}</div>
+          <div style="font-size:12px; color:var(--muted); margin:4px 0 10px;">
+            ${c.servicios?.nombre} • $${Number(c.precio_cobrado || c.servicios?.precio || 0).toLocaleString('es-CO')}
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${telCliente.length >= 7 ? `<a href="https://wa.me/57${telCliente}?text=${waMsg}" target="_blank" class="btn btn-sm" style="background:#25d366; text-decoration:none;">💬 WhatsApp</a>` : ''}
+            ${c.estado === 'confirmada' ? `
+              <button class="btn btn-sm" style="background:var(--success);" onclick="cambiarEstadoCita('${c.id}', 'completada')">✓ Completar</button>
+              <button class="btn btn-sec btn-sm" style="margin-top:0;" onclick="cambiarEstadoCita('${c.id}', 'cancelada')">✕ Cancelar</button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function switchBarberSubtab(tab) {
+    document.getElementById('btab-agenda').classList.toggle('active', tab === 'agenda');
+    document.getElementById('btab-bloqueos').classList.toggle('active', tab === 'bloqueos');
+    document.getElementById('b-sec-agenda').style.display = tab === 'agenda' ? 'block' : 'none';
+    document.getElementById('b-sec-bloqueos').style.display = tab === 'bloqueos' ? 'block' : 'none';
+    if (tab === 'bloqueos') renderBloqueosBarbero();
+  }
+
+  function renderBloqueosBarbero() {
+    const fecha = document.getElementById('b-block-date').value;
+    const bloqueos = loggedBarber.bloqueos || [];
+    document.getElementById('b-block-hours').innerHTML = HORARIOS.map(h => {
+      const key = `${fecha}_${h}`;
+      const isBlocked = bloqueos.includes(key);
+      return `<button class="hour-btn ${isBlocked ? 'active' : ''}" onclick="toggleBloqueoHora('${key}')">${isBlocked ? '🔒 ' + h : h}</button>`;
+    }).join('');
+  }
+
+  async function toggleBloqueoHora(key) {
+    let bloqueos = [...(loggedBarber.bloqueos || [])];
+    if (bloqueos.includes(key)) bloqueos = bloqueos.filter(b => b !== key);
+    else bloqueos.push(key);
+    loggedBarber.bloqueos = bloqueos;
+    await db.from('barberos').update({ bloqueos }).eq('id', loggedBarber.id);
+    renderBloqueosBarbero();
+  }
+
+  /* ==================== PANEL ADMIN / DUEÑO ==================== */
+  async function inicializarPanelAdmin() {
+    actualizarBotonLocalAdmin();
+    await cargarVentasAdmin();
+    renderEquipoAdmin();
+    // Poblar selector de barberos en calendario
+    const sel = document.getElementById('adm-filter-barber');
+    sel.innerHTML = '<option value="ALL">Todos los barberos</option>' +
+      todosBarberos.map(b => `<option value="${b.id}">${b.nombre}</option>`).join('');
+  }
+
+  function actualizarBotonLocalAdmin() {
+    const lbl = document.getElementById('adm-store-label');
+    const btn = document.getElementById('adm-toggle-store');
+    if (config.abierto) {
+      lbl.textContent = '🟢 Barbería Abierta';
+      btn.textContent = 'Cerrar Local';
+      btn.style.background = 'var(--danger)';
+    } else {
+      lbl.textContent = '🔴 Barbería Cerrada';
+      btn.textContent = 'Abrir Local';
+      btn.style.background = 'var(--success)';
+    }
+  }
+
+  async function toggleEstadoLocal() {
+    const nuevoEstado = !config.abierto;
+    await db.from('configuracion').update({ abierto: nuevoEstado }).eq('id', 1);
+    config.abierto = nuevoEstado;
+    aplicarEstadoLocalUI();
+    actualizarBotonLocalAdmin();
+  }
+
+  function switchAdminTab(tab) {
+    ['ventas', 'agenda', 'equipo', 'clientes'].forEach(t => {
+      document.getElementById(`atab-${t}`).classList.toggle('active', t === tab);
+      document.getElementById(`adm-sec-${t}`).style.display = t === tab ? 'block' : 'none';
+    });
+    if (tab === 'ventas') cargarVentasAdmin();
+    if (tab === 'agenda') cargarAgendaAdmin();
+    if (tab === 'equipo') renderEquipoAdmin();
+    if (tab === 'clientes') cargarClientesAdmin();
+  }
+
+  function cambiarPeriodoAdmin(p, btn) {
+    admPeriod = p;
+    document.querySelectorAll('#adm-period-tabs .pill').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    cargarVentasAdmin();
+  }
+
+  async function cargarVentasAdmin() {
+    const inicio = obtenerFechaInicio(admPeriod);
+    const { data } = await db
+      .from('citas')
+      .select('barbero_id, precio_cobrado, servicios(precio)')
+      .eq('estado', 'completada')
+      .gte('fecha', inicio);
+
+    const ventas = data || [];
+    let totalCortes = ventas.length;
+    let totalBruto = 0;
+    let totalComisiones = 0;
+
+    const htmlBarberos = todosBarberos.map(b => {
+      const susVentas = ventas.filter(v => v.barbero_id === b.id);
+      const brutoB = susVentas.reduce((acc, v) => acc + Number(v.precio_cobrado || v.servicios?.precio || 0), 0);
+      const pct = Number(b.porcentaje_comision || 50);
+      const commB = Math.round(brutoB * (pct / 100));
+      totalBruto += brutoB;
+      totalComisiones += commB;
+
+      return `
+        <div class="cita-admin" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong>${b.nombre}</strong>
+            <div style="font-size:12px; color:var(--muted);">${susVentas.length} cortes • Comisión ${pct}%: $${commB.toLocaleString('es-CO')}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="color:var(--accent); font-weight:800;">$${brutoB.toLocaleString('es-CO')}</div>
+            <div style="font-size:11px; color:var(--success);">Local: $${(brutoB - commB).toLocaleString('es-CO')}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('adm-kpi-count').textContent = totalCortes;
+    document.getElementById('adm-kpi-gross').textContent = `$${totalBruto.toLocaleString('es-CO')} bruto`;
+    document.getElementById('adm-kpi-net').textContent = `$${(totalBruto - totalComisiones).toLocaleString('es-CO')}`;
+    document.getElementById('adm-kpi-comm').textContent = `Pago barberos: $${totalComisiones.toLocaleString('es-CO')}`;
+    document.getElementById('adm-barber-breakdown').innerHTML = htmlBarberos;
+  }
+
+  async function cargarAgendaAdmin() {
+    const cont = document.getElementById('adm-agenda-list');
+    cont.innerHTML = '<p class="sub">Cargando registros...</p>';
+    const filtroBarbero = document.getElementById('adm-filter-barber').value;
+    const rango = document.getElementById('adm-filter-range').value;
+    const inicio = obtenerFechaInicio(rango);
+
+    let query = db
+      .from('citas')
+      .select('*, barberos(nombre), servicios(nombre, precio)')
+      .gte('fecha', inicio)
+      .order('fecha', { ascending: false })
+      .order('hora', { ascending: true });
+
+    if (filtroBarbero !== 'ALL') query = query.eq('barbero_id', filtroBarbero);
+
+    const { data } = await query;
+    if (!data || !data.length) {
+      cont.innerHTML = '<div class="summary-box">No hay registros en este periodo.</div>';
+      return;
+    }
+
     cont.innerHTML = data.map(c => `
       <div class="cita-admin">
         <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
           <strong>${c.fecha} • ${c.hora}</strong>
-          <span class="badge ${c.estado}">${c.estado}</span>
+          <div>
+            ${c.es_walkin ? '<span class="badge walkin">Sin Cita</span> ' : ''}
+            <span class="badge ${c.estado}">${c.estado}</span>
+          </div>
         </div>
-        <div style="font-size:14px; font-weight:700;">${c.cliente_nombre} (${c.cliente_telefono})</div>
-        <div style="font-size:12px; color:var(--muted); margin:4px 0 10px;">
-          Barbero: ${c.barberos?.nombre} • ${c.servicios?.nombre} ($${Number(c.servicios?.precio || 0).toLocaleString('es-CO')})
+        <div style="font-size:14px; font-weight:700;">${c.cliente_nombre} (${c.cliente_telefono || 'Sin tel'})</div>
+        <div style="font-size:12px; color:var(--muted); margin:4px 0 8px;">
+          Barbero: <strong>${c.barberos?.nombre}</strong> • ${c.servicios?.nombre} ($${Number(c.precio_cobrado || c.servicios?.precio || 0).toLocaleString('es-CO')})
         </div>
         ${c.estado === 'confirmada' ? `
           <div style="display:flex; gap:8px;">
-            <button class="btn" style="padding:8px; font-size:12px; background:var(--success);" onclick="cambiarEstadoCita('${c.id}', 'completada')">Completar</button>
-            <button class="btn btn-sec" style="padding:8px; font-size:12px; margin-top:0;" onclick="cambiarEstadoCita('${c.id}', 'cancelada')">Cancelar</button>
+            <button class="btn btn-sm" style="background:var(--success);" onclick="cambiarEstadoCita('${c.id}', 'completada')">Completar</button>
+            <button class="btn btn-sec btn-sm" style="margin-top:0;" onclick="cambiarEstadoCita('${c.id}', 'cancelada')">Cancelar</button>
           </div>
         ` : ''}
       </div>
     `).join('');
   }
 
+  function renderEquipoAdmin() {
+    document.getElementById('adm-barbers-list').innerHTML = todosBarberos.map(b => `
+      <div class="cita-admin" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong>${b.nombre}</strong> ${b.activo ? '' : '<span class="badge cancelada">Inactivo</span>'}
+          <div style="font-size:12px; color:var(--muted);">PIN: ${b.pin_acceso || 'Sin PIN'} • Comisión: ${b.porcentaje_comision}%</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sec btn-sm" style="margin-top:0;" onclick="abrirModalBarbero('${b.id}')">Editar</button>
+          <button class="btn btn-sm" style="background:${b.activo ? 'var(--danger)' : 'var(--success)'};" onclick="toggleBarberoActivo('${b.id}', ${!b.activo})">
+            ${b.activo ? 'Pausar' : 'Activar'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function abrirModalBarbero(id = null) {
+    if (id) {
+      const b = todosBarberos.find(x => x.id === id);
+      document.getElementById('bf-title').textContent = 'Editar Barbero';
+      document.getElementById('bf-id').value = b.id;
+      document.getElementById('bf-nombre').value = b.nombre;
+      document.getElementById('bf-esp').value = b.especialidad || '';
+      document.getElementById('bf-pin').value = b.pin_acceso || '';
+      document.getElementById('bf-comm').value = b.porcentaje_comision || 50;
+      document.getElementById('bf-tel').value = b.telefono || '';
+      document.getElementById('bf-foto').value = b.foto_url || '';
+    } else {
+      document.getElementById('bf-title').textContent = 'Nuevo Barbero';
+      document.getElementById('bf-id').value = '';
+      document.getElementById('bf-nombre').value = '';
+      document.getElementById('bf-esp').value = 'Cortes & Barba';
+      document.getElementById('bf-pin').value = '';
+      document.getElementById('bf-comm').value = 50;
+      document.getElementById('bf-tel').value = '';
+      document.getElementById('bf-foto').value = '';
+    }
+    document.getElementById('modal-barber-form').classList.add('open');
+  }
+
+  async function guardarBarberoAdmin() {
+    const id = document.getElementById('bf-id').value;
+    const payload = {
+      nombre: document.getElementById('bf-nombre').value.trim(),
+      especialidad: document.getElementById('bf-esp').value.trim(),
+      pin_acceso: document.getElementById('bf-pin').value.trim(),
+      porcentaje_comision: Number(document.getElementById('bf-comm').value) || 50,
+      telefono: document.getElementById('bf-tel').value.trim(),
+      foto_url: document.getElementById('bf-foto').value.trim() || null
+    };
+    if (!payload.nombre || !payload.pin_acceso) return alert('Nombre y PIN son obligatorios.');
+
+    if (id) {
+      await db.from('barberos').update(payload).eq('id', id);
+    } else {
+      payload.activo = true;
+      payload.orden = todosBarberos.length + 1;
+      await db.from('barberos').insert([payload]);
+    }
+    cerrarModales();
+    await cargarDatosIniciales();
+    renderEquipoAdmin();
+  }
+
+  async function toggleBarberoActivo(id, estado) {
+    await db.from('barberos').update({ activo: estado }).eq('id', id);
+    await cargarDatosIniciales();
+    renderEquipoAdmin();
+  }
+
+  async function cargarClientesAdmin() {
+    const cont = document.getElementById('adm-clients-list');
+    cont.innerHTML = '<p class="sub">Cargando historial de clientes...</p>';
+    const { data } = await db
+      .from('citas')
+      .select('cliente_nombre, cliente_telefono, fecha, estado, servicios(nombre)')
+      .order('fecha', { ascending: false });
+
+    const mapa = {};
+    (data || []).forEach(c => {
+      const key = c.cliente_telefono || c.cliente_nombre;
+      if (!key || key === 'Cliente de paso') return;
+      if (!mapa[key]) mapa[key] = { nombre: c.cliente_nombre, tel: c.cliente_telefono, cortes: 0, ultima: c.fecha, ultimoServicio: c.servicios?.nombre || '' };
+      if (c.estado === 'completada') mapa[key].cortes += 1;
+    });
+    clientesCache = Object.values(mapa).sort((a, b) => b.cortes - a.cortes);
+    renderClientesAdmin();
+  }
+
+  function renderClientesAdmin() {
+    const q = document.getElementById('adm-search-client').value.toLowerCase();
+    const filtrados = clientesCache.filter(c => c.nombre.toLowerCase().includes(q) || (c.tel || '').includes(q));
+    document.getElementById('adm-clients-list').innerHTML = filtrados.length ? filtrados.map(c => `
+      <div class="cita-admin" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong>${c.nombre}</strong>
+          <div style="font-size:12px; color:var(--muted);">📱 ${c.tel || 'Sin número'} • Último: ${c.ultima}</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge completada">${c.cortes} cortes</span>
+        </div>
+      </div>
+    `).join('') : '<div class="summary-box">No se encontraron clientes registrados.</div>';
+  }
+
+  /* ==================== ACCIONES COMPARTIDAS (WALK-IN Y ESTADOS) ==================== */
+  function abrirModalWalkin(origen) {
+    const bWrap = document.getElementById('wk-barber-wrap');
+    const bSel = document.getElementById('wk-barber');
+    const sSel = document.getElementById('wk-service');
+
+    sSel.innerHTML = servicios.map(s => `<option value="${s.id}">${s.nombre} ($${Number(s.precio).toLocaleString('es-CO')})</option>`).join('');
+
+    if (origen === 'barber') {
+      bWrap.style.display = 'none';
+      bSel.innerHTML = `<option value="${loggedBarber.id}">${loggedBarber.nombre}</option>`;
+    } else {
+      bWrap.style.display = 'block';
+      bSel.innerHTML = barberos.map(b => `<option value="${b.id}">${b.nombre}</option>`).join('');
+    }
+    document.getElementById('wk-client').value = '';
+    document.getElementById('modal-walkin').classList.add('open');
+  }
+
+  async function guardarWalkin() {
+    const barberoId = document.getElementById('wk-barber').value;
+    const servicioId = document.getElementById('wk-service').value;
+    const cliente = document.getElementById('wk-client').value.trim() || 'Cliente de paso';
+    const srv = servicios.find(s => s.id === servicioId);
+    const ahora = new Date();
+    const hoy = ahora.toISOString().split('T')[0];
+    const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+
+    await db.from('citas').insert([{
+      codigo_ticket: 'WK-' + Math.floor(1000 + Math.random() * 9000),
+      barbero_id: barberoId,
+      servicio_id: servicioId,
+      cliente_nombre: cliente,
+      cliente_telefono: '',
+      fecha: hoy,
+      hora: hora,
+      estado: 'completada',
+      es_walkin: true,
+      precio_cobrado: srv ? srv.precio : 0
+    }]);
+
+    cerrarModales();
+    if (staffRole === 'barber') {
+      await cargarStatsBarbero();
+      await cargarAgendaBarbero();
+    } else if (staffRole === 'admin') {
+      await cargarVentasAdmin();
+      await cargarAgendaAdmin();
+    }
+  }
+
   async function cambiarEstadoCita(id, estado) {
     await db.from('citas').update({ estado }).eq('id', id);
-    cargarAgendaAdmin();
+    if (staffRole === 'barber') {
+      await cargarStatsBarbero();
+      await cargarAgendaBarbero();
+    } else if (staffRole === 'admin') {
+      await cargarVentasAdmin();
+      await cargarAgendaAdmin();
+    }
   }
 </script>
 </body>

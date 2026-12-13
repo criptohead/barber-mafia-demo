@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ff5500" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="apple-touch-icon" href="/icon.svg" />
   <title>BARBER MAFIA | Reservas VIP</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -17,7 +14,6 @@
       --card: #151519;
       --card-2: #1e1e24;
       --accent: #ff5500;
-      --accent-glow: rgba(255, 85, 0, 0.35);
       --text: #f5f5f7;
       --muted: #9a9aa6;
       --border: #2a2a33;
@@ -27,48 +23,25 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #050506; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
     .app { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; position: relative; border-left: 1px solid #1a1a20; border-right: 1px solid #1a1a20; padding-bottom: 84px; }
-
-    /* Splash */
-    #splash { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.45s ease; }
-    #splash.hide { display: none !important; }
-    .logo-badge { width: 84px; height: 84px; border-radius: 22px; border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; box-shadow: 0 0 30px var(--accent-glow); margin-bottom: 14px; }
-
-    /* Header */
     header { padding: 18px 20px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(11, 11, 13, 0.92); backdrop-filter: blur(10px); z-index: 20; }
     .brand { font-weight: 900; font-size: 19px; letter-spacing: 0.5px; }
     .brand span { color: var(--accent); }
     .admin-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--muted); padding: 6px 11px; border-radius: 10px; font-size: 12px; cursor: pointer; }
-
-    /* Install Banner */
-    #install-banner { display: none; margin: 12px 16px 0; background: linear-gradient(135deg, #24130a, #18181d); border: 1px solid var(--accent); border-radius: 14px; padding: 12px 14px; align-items: center; justify-content: space-between; gap: 10px; }
-    #install-banner button { background: var(--accent); color: #fff; border: none; padding: 8px 12px; border-radius: 9px; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
-
-    /* Views */
-    .view { display: none; padding: 18px 18px 24px; animation: fadeIn 0.25s ease; }
+    .view { display: none; padding: 18px 18px 24px; }
     .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* Stepper */
     .steps { display: flex; gap: 6px; margin-bottom: 18px; }
-    .step-bar { flex: 1; height: 4px; border-radius: 4px; background: var(--card-2); transition: 0.3s; }
+    .step-bar { flex: 1; height: 4px; border-radius: 4px; background: var(--card-2); }
     .step-bar.done { background: var(--accent); }
     h2 { font-size: 20px; margin-bottom: 4px; }
     .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
-
-    /* Barberos */
-    .barber-card { background: var(--card); border: 2px solid var(--border); border-radius: 18px; padding: 18px; text-align: center; transition: 0.25s; margin-bottom: 14px; }
-    .barber-card.selected { border-color: var(--accent); box-shadow: 0 8px 24px rgba(255, 85, 0, 0.15); }
+    .barber-card { background: var(--card); border: 2px solid var(--accent); border-radius: 18px; padding: 18px; text-align: center; margin-bottom: 14px; }
     .avatar { width: 82px; height: 82px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #992900); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: #fff; }
     .barber-pills { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
     .pill { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    /* Servicios */
-    .service-item { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
+    .service-item { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .service-item.selected { border-color: var(--accent); background: #1c1512; }
     .service-price { color: var(--accent); font-weight: 800; font-size: 16px; }
-
-    /* Fechas y Horas */
     .days-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
     .day-chip { min-width: 64px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; }
     .day-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -76,48 +49,31 @@
     .hour-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 11px 6px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .hour-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .hour-btn:disabled { opacity: 0.32; text-decoration: line-through; cursor: not-allowed; background: #111; }
-
-    /* Inputs & Buttons */
     .input-group { margin-bottom: 12px; }
     .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
     .input-group input { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 13px 14px; border-radius: 12px; font-size: 15px; outline: none; }
-    .input-group input:focus { border-color: var(--accent); }
-    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); margin-top: 8px; }
-
-    /* Summary & Ticket */
     .summary-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
     .sum-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
     .sum-row:last-child { border-bottom: none; }
     .ticket-card { background: linear-gradient(160deg, #1b1b22, #111115); border: 2px solid var(--accent); border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 14px; }
     .ticket-code { display: inline-block; background: var(--accent); color: #fff; font-weight: 900; padding: 4px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
-
-    /* Sellos */
     .stamps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
     .stamp { aspect-ratio: 1; border-radius: 18px; background: var(--card); border: 2px dashed var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); }
     .stamp.filled { border-style: solid; border-color: var(--accent); background: rgba(255, 85, 0, 0.14); color: #fff; }
-
-    /* Admin */
     .cita-admin { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
     .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
     .badge.confirmada { background: rgba(255, 85, 0, 0.2); color: var(--accent); }
     .badge.completada { background: rgba(34, 197, 94, 0.2); color: var(--success); }
     .badge.cancelada { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-
-    /* Bottom Nav */
-    nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: rgba(15, 15, 19, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; z-index: 30; }
+    nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: rgba(15, 15, 19, 0.96); border-top: 1px solid var(--border); display: flex; z-index: 30; }
     nav button { flex: 1; background: none; border: none; color: var(--muted); padding: 12px 6px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     nav button.active { color: var(--accent); }
   </style>
 </head>
 <body>
-
-<div id="splash">
-  <div class="logo-badge">BM</div>
-  <div style="font-weight:900; letter-spacing:2px; font-size:18px;">BARBER <span style="color:var(--accent)">MAFIA</span></div>
-  <div style="color:var(--muted); font-size:12px; margin-top:6px;">Cargando turnos en vivo...</div>
-</div>
 
 <div class="app">
   <header>
@@ -125,12 +81,6 @@
     <button class="admin-btn" onclick="abrirAdmin()">Panel Barbero</button>
   </header>
 
-  <div id="install-banner">
-    <div style="font-size:12px; line-height:1.3;"><strong>Instala la App</strong><br><span style="color:var(--muted)">Reserva en 1 toque sin escanear QR</span></div>
-    <button id="btn-install">Instalar</button>
-  </div>
-
-  <!-- VISTA 1: RESERVAR -->
   <section id="view-book" class="view active">
     <div class="steps">
       <div class="step-bar done" id="sb-1"></div>
@@ -139,16 +89,14 @@
       <div class="step-bar" id="sb-4"></div>
     </div>
 
-    <!-- PASO 1 -->
     <div id="step-1">
       <h2>Elige tu Barbero</h2>
-      <p class="sub">Selecciona el especialista para tu corte</p>
-      <div id="barber-preview" class="barber-card selected"></div>
+      <p class="sub" id="status-msg">Conectando catálogo...</p>
+      <div id="barber-preview" class="barber-card"></div>
       <div id="barber-pills" class="barber-pills"></div>
       <button class="btn" onclick="irPaso(2)">Continuar con este barbero →</button>
     </div>
 
-    <!-- PASO 2 -->
     <div id="step-2" style="display:none">
       <h2>¿Qué te hacemos hoy?</h2>
       <p class="sub">Precios en pesos colombianos (COP)</p>
@@ -157,7 +105,6 @@
       <button class="btn btn-sec" onclick="irPaso(1)">← Cambiar barbero</button>
     </div>
 
-    <!-- PASO 3 -->
     <div id="step-3" style="display:none">
       <h2>Fecha y Turno</h2>
       <p class="sub">Los horarios ocupados se bloquean automáticamente</p>
@@ -167,7 +114,6 @@
       <button class="btn btn-sec" onclick="irPaso(2)">← Cambiar servicio</button>
     </div>
 
-    <!-- PASO 4 -->
     <div id="step-4" style="display:none">
       <h2>Confirma tu Reserva</h2>
       <p class="sub">Revisa tu turno y suma 1 sello de fidelidad</p>
@@ -184,7 +130,6 @@
       <button class="btn btn-sec" onclick="irPaso(3)">← Cambiar hora</button>
     </div>
 
-    <!-- TICKET GENERADO -->
     <div id="step-ticket" style="display:none">
       <div class="ticket-card">
         <div class="ticket-code" id="tk-code">#BM-0000</div>
@@ -198,7 +143,6 @@
     </div>
   </section>
 
-  <!-- VISTA 2: SELLOS DE FIDELIDAD -->
   <section id="view-stamps" class="view">
     <h2>Mis Sellos VIP</h2>
     <p class="sub">Completa 6 cortes y reclama <strong>Arreglo de Barba o Corte Gratis</strong></p>
@@ -206,7 +150,7 @@
       <input type="tel" id="stamps-tel" placeholder="Ingresa tu celular" />
       <button class="btn" style="width:auto; padding:0 18px;" onclick="consultarSellos()">Buscar</button>
     </div>
-    <div class="summary-box" id="stamps-panel" style="text-align:center;">
+    <div class="summary-box" style="text-align:center;">
       <div id="stamps-owner" style="font-weight:700; margin-bottom:4px;">Consulta tu tarjeta</div>
       <div id="stamps-count" style="color:var(--accent); font-size:13px;">0 / 6 sellos acumulados</div>
       <div class="stamps-grid" id="stamps-grid"></div>
@@ -214,7 +158,6 @@
     </div>
   </section>
 
-  <!-- VISTA 3: PANEL ADMIN BARBERO -->
   <section id="view-admin" class="view">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <div>
@@ -233,12 +176,15 @@
 </div>
 
 <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+  }
+
   const SUPABASE_URL = 'https://fbplexzloqazeysvqvem.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_cppQfvfhE3WQOGIhD1093Q_LTqodREJ';
   const PIN_ADMIN = '1234';
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+  let db = null;
   let barberos = [];
   let servicios = [];
   let citasOcupadas = [];
@@ -250,50 +196,32 @@
 
   const HORARIOS = ['09:00', '09:45', '10:30', '11:15', '12:00', '14:00', '14:45', '15:30', '16:15', '17:00', '17:45', '18:30', '19:15'];
 
-  // Service Worker & Install Prompt
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }
-  let deferredPrompt;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    document.getElementById('install-banner').style.display = 'flex';
-  });
-  document.getElementById('btn-install').addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    document.getElementById('install-banner').style.display = 'none';
-  });
-
-  // Inicialización blindada contra bloqueos de red
   window.addEventListener('DOMContentLoaded', async () => {
-    setTimeout(() => {
-      const sp = document.getElementById('splash');
-      if (sp) sp.classList.add('hide');
-    }, 1500);
-
-    const savedName = localStorage.getItem('bm_nombre');
-    const savedTel = localStorage.getItem('bm_tel');
-    if (savedName) document.getElementById('inp-nombre').value = savedName;
-    if (savedTel) {
-      document.getElementById('inp-tel').value = savedTel;
-      document.getElementById('stamps-tel').value = savedTel;
-    }
-
+    const st = document.getElementById('status-msg');
     try {
+      if (!window.supabase) {
+        st.textContent = 'Error: No cargó la librería de Supabase.';
+        return;
+      }
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const savedName = localStorage.getItem('bm_nombre');
+      const savedTel = localStorage.getItem('bm_tel');
+      if (savedName) document.getElementById('inp-nombre').value = savedName;
+      if (savedTel) {
+        document.getElementById('inp-tel').value = savedTel;
+        document.getElementById('stamps-tel').value = savedTel;
+      }
+
       await cargarCatalogo();
     } catch (err) {
-      console.error('Error conectando con Supabase:', err);
-      alert('Error de conexión con la base de datos: ' + (err.message || err));
-    } finally {
-      document.getElementById('splash').classList.add('hide');
+      st.style.color = '#ef4444';
+      st.textContent = 'Error BD: ' + (err.message || JSON.stringify(err));
     }
   });
 
   async function cargarCatalogo() {
+    const st = document.getElementById('status-msg');
     const [resB, resS] = await Promise.all([
       db.from('barberos').select('*').eq('activo', true).order('orden'),
       db.from('servicios').select('*').eq('activo', true).order('orden')
@@ -303,10 +231,16 @@
 
     barberos = resB.data || [];
     servicios = resS.data || [];
-    if (barberos.length) {
-      selBarbero = barberos[0];
-      renderBarberos();
+
+    if (!barberos.length) {
+      st.textContent = 'Conectado, pero no hay barberos activos en Supabase.';
+      return;
     }
+
+    st.textContent = 'Selecciona el especialista para tu corte';
+    selBarbero = barberos[0];
+    renderBarberos();
+
     if (servicios.length) {
       selServicio = servicios[0];
       renderServicios();
@@ -383,7 +317,6 @@
   async function cargarHorasDisponibles() {
     const grid = document.getElementById('hours-grid');
     grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:16px;">Consultando disponibilidad...</div>';
-
     const { data } = await db
       .from('citas')
       .select('hora')
@@ -392,14 +325,9 @@
       .neq('estado', 'cancelada');
 
     citasOcupadas = (data || []).map(c => c.hora);
-
     grid.innerHTML = HORARIOS.map(h => {
       const ocupado = citasOcupadas.includes(h);
-      return `
-        <button class="hour-btn ${selHora === h ? 'active' : ''}" ${ocupado ? 'disabled' : ''} onclick="seleccionarHora('${h}')">
-          ${h}
-        </button>
-      `;
+      return `<button class="hour-btn ${selHora === h ? 'active' : ''}" ${ocupado ? 'disabled' : ''} onclick="seleccionarHora('${h}')">${h}</button>`;
     }).join('');
   }
 
@@ -410,12 +338,12 @@
   }
 
   function irPaso(paso) {
+    if (!selBarbero) return;
     [1, 2, 3, 4].forEach(n => {
       document.getElementById(`step-${n}`).style.display = n === paso ? 'block' : 'none';
       document.getElementById(`sb-${n}`).classList.toggle('done', n <= paso);
     });
     document.getElementById('step-ticket').style.display = 'none';
-
     if (paso === 3) cargarHorasDisponibles();
     if (paso === 4) {
       document.getElementById('summary-box').innerHTML = `
@@ -434,13 +362,10 @@
       alert('Por favor escribe tu nombre y un número de celular válido.');
       return;
     }
-
     const btn = document.getElementById('btn-confirmar');
     btn.disabled = true;
     btn.textContent = 'Reservando...';
-
     const codigo = 'BM-' + Math.floor(1000 + Math.random() * 9000);
-
     const { error } = await db.from('citas').insert([{
       codigo_ticket: codigo,
       barbero_id: selBarbero.id,
@@ -450,31 +375,17 @@
       fecha: selFecha,
       hora: selHora
     }]);
-
     btn.disabled = false;
     btn.textContent = 'RESERVAR TURNO AHORA';
-
     if (error) {
-      alert('Este turno acaba de ser tomado por otro cliente. Elige otra hora.');
+      alert('Error al reservar o turno ocupado: ' + error.message);
       irPaso(3);
       return;
     }
-
     localStorage.setItem('bm_nombre', nombre);
     localStorage.setItem('bm_tel', telefono);
     document.getElementById('stamps-tel').value = telefono;
-
-    ultimoTicket = {
-      codigo,
-      nombre,
-      telefono,
-      barbero: selBarbero.nombre,
-      servicio: selServicio.nombre,
-      precio: Number(selServicio.precio).toLocaleString('es-CO'),
-      fecha: selFecha,
-      hora: selHora
-    };
-
+    ultimoTicket = { codigo, nombre, telefono, barbero: selBarbero.nombre, servicio: selServicio.nombre, precio: Number(selServicio.precio).toLocaleString('es-CO'), fecha: selFecha, hora: selHora };
     [1, 2, 3, 4].forEach(n => document.getElementById(`step-${n}`).style.display = 'none');
     document.getElementById('step-ticket').style.display = 'block';
     document.getElementById('tk-code').textContent = '#' + codigo;
@@ -490,34 +401,27 @@
     if (!ultimoTicket) return;
     const canvas = document.getElementById('ticket-canvas');
     const ctx = canvas.getContext('2d');
-
     ctx.fillStyle = '#0b0b0d';
     ctx.fillRect(0, 0, 600, 340);
     ctx.strokeStyle = '#ff5500';
     ctx.lineWidth = 6;
     ctx.strokeRect(12, 12, 576, 316);
-
     ctx.fillStyle = '#ff5500';
     ctx.font = 'bold 26px sans-serif';
     ctx.fillText('BARBER MAFIA • PASE VIP', 34, 56);
-
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 22px sans-serif';
     ctx.fillText('#' + ultimoTicket.codigo, 440, 56);
-
     ctx.fillStyle = '#a0a0ab';
     ctx.font = '18px sans-serif';
     ctx.fillText(`Cliente: ${ultimoTicket.nombre}`, 34, 110);
     ctx.fillText(`Barbero: ${ultimoTicket.barbero}`, 34, 148);
     ctx.fillText(`Servicio: ${ultimoTicket.servicio}`, 34, 186);
-
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 22px sans-serif';
     ctx.fillText(`Fecha: ${ultimoTicket.fecha}  |  Hora: ${ultimoTicket.hora}`, 34, 240);
-
     ctx.fillStyle = '#ff5500';
     ctx.fillText(`Total: $${ultimoTicket.precio} COP`, 34, 286);
-
     const link = document.createElement('a');
     link.download = `Ticket-${ultimoTicket.codigo}.png`;
     link.href = canvas.toDataURL('image/png');
@@ -529,7 +433,6 @@
     irPaso(1);
   }
 
-  // Sellos
   async function consultarSellos() {
     const tel = document.getElementById('stamps-tel').value.trim();
     if (!tel) return;
@@ -537,7 +440,6 @@
     const sellos = data ? data.sellos_actuales : 0;
     document.getElementById('stamps-owner').textContent = data ? `Cliente: ${data.nombre}` : 'Aún no tienes sellos registrados';
     document.getElementById('stamps-count').textContent = `${sellos} / 6 sellos acumulados`;
-
     let grid = '';
     for (let i = 1; i <= 6; i++) {
       const ok = i <= sellos;
@@ -556,7 +458,6 @@
     }
   }
 
-  // Navegación
   function cambiarVista(vista) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -566,7 +467,6 @@
     if (vista === 'stamps') consultarSellos();
   }
 
-  // Panel Admin
   function abrirAdmin() {
     const pin = prompt('Ingresa el PIN del barbero (Demo: 1234):');
     if (pin !== PIN_ADMIN) {
@@ -581,7 +481,6 @@
     const cont = document.getElementById('admin-list');
     cont.innerHTML = '<p class="sub">Cargando citas...</p>';
     const hoy = new Date().toISOString().split('T')[0];
-
     const { data } = await db
       .from('citas')
       .select('*, barberos(nombre), servicios(nombre, precio)')
@@ -590,3 +489,33 @@
       .order('hora', { ascending: true });
 
     if (!data || !data.length) {
+      cont.innerHTML = '<div class="summary-box">No hay citas programadas desde hoy.</div>';
+      return;
+    }
+    cont.innerHTML = data.map(c => `
+      <div class="cita-admin">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <strong>${c.fecha} • ${c.hora}</strong>
+          <span class="badge ${c.estado}">${c.estado}</span>
+        </div>
+        <div style="font-size:14px; font-weight:700;">${c.cliente_nombre} (${c.cliente_telefono})</div>
+        <div style="font-size:12px; color:var(--muted); margin:4px 0 10px;">
+          Barbero: ${c.barberos?.nombre} • ${c.servicios?.nombre} ($${Number(c.servicios?.precio || 0).toLocaleString('es-CO')})
+        </div>
+        ${c.estado === 'confirmada' ? `
+          <div style="display:flex; gap:8px;">
+            <button class="btn" style="padding:8px; font-size:12px; background:var(--success);" onclick="cambiarEstadoCita('${c.id}', 'completada')">Completar</button>
+            <button class="btn btn-sec" style="padding:8px; font-size:12px; margin-top:0;" onclick="cambiarEstadoCita('${c.id}', 'cancelada')">Cancelar</button>
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+  }
+
+  async function cambiarEstadoCita(id, estado) {
+    await db.from('citas').update({ estado }).eq('id', id);
+    cargarAgendaAdmin();
+  }
+</script>
+</body>
+</html>

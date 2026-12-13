@@ -365,11 +365,11 @@
   </div>
 </div>
 
-<!-- MODAL CORTE SIN CITA (WALK-IN) -->
+<!-- MODAL CORTE SIN CITA (WALK-IN CON DISPONIBILIDAD EN VIVO) -->
 <div class="modal-bg" id="modal-walkin">
   <div class="modal-box">
     <h2>Registrar Corte Sin Cita</h2>
-    <p class="sub">Suma inmediatamente a la caja y estadísticas del día.</p>
+    <p class="sub">Solo permite asignar barberos disponibles en este momento.</p>
     <div class="input-group" id="wk-barber-wrap">
       <label>Barbero que atendió</label>
       <select id="wk-barber"></select>
@@ -1118,8 +1118,8 @@
     `).join('') : '<div class="summary-box">No se encontraron clientes registrados.</div>';
   }
 
-  /* ==================== ACCIONES COMPARTIDAS (WALK-IN Y ESTADOS) ==================== */
-  function abrirModalWalkin(origen) {
+  /* ==================== ACCIONES COMPARTIDAS (WALK-IN CON DISPONIBILIDAD EN VIVO) ==================== */
+  async function abrirModalWalkin(origen) {
     const bWrap = document.getElementById('wk-barber-wrap');
     const bSel = document.getElementById('wk-barber');
     const sSel = document.getElementById('wk-service');
@@ -1129,16 +1129,63 @@
     if (origen === 'barber') {
       bWrap.style.display = 'none';
       bSel.innerHTML = `<option value="${loggedBarber.id}">${loggedBarber.nombre}</option>`;
-    } else {
-      bWrap.style.display = 'block';
-      bSel.innerHTML = barberos.map(b => `<option value="${b.id}">${b.nombre}</option>`).join('');
+      document.getElementById('wk-client').value = '';
+      document.getElementById('modal-walkin').classList.add('open');
+      return;
     }
+
+    bWrap.style.display = 'block';
+    bSel.innerHTML = '<option value="">Verificando disponibilidad en vivo...</option>';
     document.getElementById('wk-client').value = '';
     document.getElementById('modal-walkin').classList.add('open');
+
+    const ahora = new Date();
+    const hoy = ahora.toISOString().split('T')[0];
+    const minActuales = ahora.getHours() * 60 + ahora.getMinutes();
+
+    const { data: citasHoy } = await db
+      .from('citas')
+      .select('barbero_id, hora')
+      .eq('fecha', hoy)
+      .eq('estado', 'confirmada');
+
+    let disponiblesCount = 0;
+
+    bSel.innerHTML = barberos.map(b => {
+      const citaActiva = (citasHoy || []).find(c => {
+        if (c.barbero_id !== b.id) return false;
+        const [hh, mm] = c.hora.split(':').map(Number);
+        const minCita = hh * 60 + mm;
+        return minActuales >= (minCita - 10) && minActuales < (minCita + 45);
+      });
+
+      const bloqueoActivo = (b.bloqueos || []).find(bl => {
+        if (!bl.startsWith(hoy + '_')) return false;
+        const [hh, mm] = bl.split('_')[1].split(':').map(Number);
+        const minBloq = hh * 60 + mm;
+        return minActuales >= minBloq && minActuales < (minBloq + 45);
+      });
+
+      if (citaActiva) {
+        return `<option value="${b.id}" disabled>🔴 ${b.nombre} — Ocupado (Turno ${citaActiva.hora})</option>`;
+      }
+      if (bloqueoActivo) {
+        return `<option value="${b.id}" disabled>🔒 ${b.nombre} — No disponible (Hora bloqueada)</option>`;
+      }
+
+      disponiblesCount++;
+      return `<option value="${b.id}">🟢 ${b.nombre} — Disponible</option>`;
+    }).join('');
+
+    if (disponiblesCount === 0) {
+      bSel.insertAdjacentHTML('afterbegin', '<option value="" selected disabled>⚠️ Ningún barbero disponible en este momento</option>');
+    }
   }
 
   async function guardarWalkin() {
     const barberoId = document.getElementById('wk-barber').value;
+    if (!barberoId) return alert('No hay barberos disponibles en este momento.');
+
     const servicioId = document.getElementById('wk-service').value;
     const cliente = document.getElementById('wk-client').value.trim() || 'Cliente de paso';
     const srv = servicios.find(s => s.id === servicioId);

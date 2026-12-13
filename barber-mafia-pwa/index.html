@@ -788,11 +788,10 @@
     btn.disabled = false;
     btn.textContent = 'Ingresar';
 
-    if (error || !data) {
-      alert(error?.message || 'PIN incorrecto.');
+    if (error || !data || data.ok === false) {
+      alert(data?.error || error?.message || 'PIN incorrecto.');
       return;
     }
-
     staffPinSession = pin;
     staffRole = data.rol;
     cerrarModales();

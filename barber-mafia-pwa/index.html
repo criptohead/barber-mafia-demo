@@ -214,7 +214,11 @@
         <h2 id="b-panel-title">Mi Panel</h2>
         <p class="sub" id="b-panel-sub" style="margin-bottom:0;">Producción y agenda personal</p>
       </div>
-      <button class="btn btn-sm" style="background:var(--gold); color:#000;" onclick="abrirModalWalkin('barber')">+ Corte Sin Cita</button>
+      <button class="btn btn-sm" id="btn-b-walkin" style="background:var(--gold); color:#000;" onclick="abrirModalWalkin('barber')">+ Corte Sin Cita</button>
+    </div>
+
+    <div id="b-strict-notice" class="summary-box" style="display:none; border-color:var(--gold); font-size:12px; color:#fde047;">
+      🔒 <strong>Modo Control de Caja activo:</strong> El administrador valida el cobro y cierre de cada corte en recepción.
     </div>
 
     <!-- Selector Periodo Barbero -->
@@ -271,13 +275,23 @@
       <button class="btn btn-sm" style="background:var(--gold); color:#000;" onclick="abrirModalWalkin('admin')">+ Corte Rápido</button>
     </div>
 
-    <!-- Interruptor Abierto / Cerrado -->
-    <div class="summary-box" style="display:flex; justify-content:space-between; align-items:center;">
-      <div>
-        <strong id="adm-store-label" style="font-size:14px;">Local Abierto</strong>
-        <div style="font-size:11px; color:var(--muted);">Controla reservas en tiempo real</div>
+    <!-- Interruptores de Operación -->
+    <div class="summary-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px dashed var(--border);">
+        <div>
+          <strong id="adm-store-label" style="font-size:13px;">🟢 Barbería Abierta</strong>
+          <div style="font-size:11px; color:var(--muted);">Habilita o pausa reservas online</div>
+        </div>
+        <button class="btn btn-sm" id="adm-toggle-store" onclick="toggleEstadoLocal()">Cambiar</button>
       </div>
-      <button class="btn btn-sm" id="adm-toggle-store" onclick="toggleEstadoLocal()">Cambiar</button>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px;">
+        <div style="padding-right:8px;">
+          <strong id="adm-strict-label" style="font-size:13px;">🔒 Control Estricto de Caja</strong>
+          <div id="adm-strict-desc" style="font-size:11px; color:var(--muted);">Solo tú completas cortes y sumas ventas</div>
+        </div>
+        <button class="btn btn-sm" id="adm-toggle-strict" onclick="toggleControlEstricto()">Cambiar</button>
+      </div>
     </div>
 
     <!-- Navegación Admin -->
@@ -411,7 +425,7 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_cppQfvfhE3WQOGIhD1093Q_LTqodREJ';
 
   let db = null;
-  let config = { abierto: true, mensaje_cierre: '', pin_admin: '9999', whatsapp_negocio: '573100000000' };
+  let config = { abierto: true, control_estricto_caja: true, mensaje_cierre: '', pin_admin: '9999', whatsapp_negocio: '573100000000' };
   let barberos = [];
   let todosBarberos = [];
   let servicios = [];
@@ -454,7 +468,10 @@
     ]);
 
     if (resCfg.data) {
-      config = resCfg.data;
+      config = { ...config, ...resCfg.data };
+      if (typeof resCfg.data.control_estricto_caja !== 'boolean') {
+        config.control_estricto_caja = true;
+      }
       aplicarEstadoLocalUI();
     }
 
@@ -775,6 +792,12 @@
     document.getElementById('b-panel-title').textContent = loggedBarber.nombre.split(' ')[0];
     document.getElementById('b-panel-sub').textContent = `Comisión asignada: ${loggedBarber.porcentaje_comision}%`;
     document.getElementById('b-block-date').value = new Date().toISOString().split('T')[0];
+
+    // Aplicar reglas de Control Estricto de Caja en UI del Barbero
+    const estricto = config.control_estricto_caja !== false;
+    document.getElementById('btn-b-walkin').style.display = estricto ? 'none' : 'inline-block';
+    document.getElementById('b-strict-notice').style.display = estricto ? 'block' : 'none';
+
     await cargarStatsBarbero();
     await cargarAgendaBarbero();
   }
@@ -810,6 +833,8 @@
     const cont = document.getElementById('b-agenda-list');
     cont.innerHTML = '<p class="sub">Cargando tus turnos...</p>';
     const hoy = new Date().toISOString().split('T')[0];
+    const estricto = config.control_estricto_caja !== false;
+
     const { data } = await db
       .from('citas')
       .select('*, servicios(nombre, precio)')
@@ -841,7 +866,7 @@
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             ${telCliente.length >= 7 ? `<a href="https://wa.me/57${telCliente}?text=${waMsg}" target="_blank" class="btn btn-sm" style="background:#25d366; text-decoration:none;">💬 WhatsApp</a>` : ''}
-            ${c.estado === 'confirmada' ? `
+            ${(!estricto && c.estado === 'confirmada') ? `
               <button class="btn btn-sm" style="background:var(--success);" onclick="cambiarEstadoCita('${c.id}', 'completada')">✓ Completar</button>
               <button class="btn btn-sec btn-sm" style="margin-top:0;" onclick="cambiarEstadoCita('${c.id}', 'cancelada')">✕ Cancelar</button>
             ` : ''}
@@ -880,7 +905,7 @@
 
   /* ==================== PANEL ADMIN / DUEÑO ==================== */
   async function inicializarPanelAdmin() {
-    actualizarBotonLocalAdmin();
+    actualizarInterruptoresAdmin();
     await cargarVentasAdmin();
     renderEquipoAdmin();
     const sel = document.getElementById('adm-filter-barber');
@@ -888,7 +913,7 @@
       todosBarberos.map(b => `<option value="${b.id}">${b.nombre}</option>`).join('');
   }
 
-  function actualizarBotonLocalAdmin() {
+  function actualizarInterruptoresAdmin() {
     const lbl = document.getElementById('adm-store-label');
     const btn = document.getElementById('adm-toggle-store');
     if (config.abierto) {
@@ -900,6 +925,22 @@
       btn.textContent = 'Abrir Local';
       btn.style.background = 'var(--success)';
     }
+
+    const sLbl = document.getElementById('adm-strict-label');
+    const sDesc = document.getElementById('adm-strict-desc');
+    const sBtn = document.getElementById('adm-toggle-strict');
+    if (config.control_estricto_caja !== false) {
+      sLbl.textContent = '🔒 Control Estricto: ACTIVO';
+      sDesc.textContent = 'Solo tú completas cortes y sumas ventas';
+      sBtn.textContent = 'Permitir Barberos';
+      sBtn.style.background = 'var(--card-2)';
+    } else {
+      sLbl.textContent = '🔓 Autogestión Barberos: ACTIVA';
+      sDesc.textContent = 'Los barberos pueden cerrar sus propios turnos';
+      sBtn.textContent = 'Activar Estricto';
+      sBtn.style.background = 'var(--gold)';
+      sBtn.style.color = '#000';
+    }
   }
 
   async function toggleEstadoLocal() {
@@ -907,7 +948,18 @@
     await db.from('configuracion').update({ abierto: nuevoEstado }).eq('id', 1);
     config.abierto = nuevoEstado;
     aplicarEstadoLocalUI();
-    actualizarBotonLocalAdmin();
+    actualizarInterruptoresAdmin();
+  }
+
+  async function toggleControlEstricto() {
+    const nuevoEstricto = !(config.control_estricto_caja !== false);
+    const { error } = await db.from('configuracion').update({ control_estricto_caja: nuevoEstricto }).eq('id', 1);
+    if (error) {
+      alert('Ejecuta primero en Supabase SQL Editor: ALTER TABLE configuracion ADD COLUMN control_estricto_caja boolean DEFAULT true;');
+      return;
+    }
+    config.control_estricto_caja = nuevoEstricto;
+    actualizarInterruptoresAdmin();
   }
 
   function switchAdminTab(tab) {
@@ -1007,7 +1059,7 @@
         </div>
         ${c.estado === 'confirmada' ? `
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-sm" style="background:var(--success);" onclick="cambiarEstadoCita('${c.id}', 'completada')">Completar</button>
+            <button class="btn btn-sm" style="background:var(--success);" onclick="cambiarEstadoCita('${c.id}', 'completada')">✓ Cobrar / Completar</button>
             <button class="btn btn-sec btn-sm" style="margin-top:0;" onclick="cambiarEstadoCita('${c.id}', 'cancelada')">Cancelar</button>
           </div>
         ` : ''}
@@ -1127,6 +1179,7 @@
     sSel.innerHTML = servicios.map(s => `<option value="${s.id}">${s.nombre} ($${Number(s.precio).toLocaleString('es-CO')})</option>`).join('');
 
     if (origen === 'barber') {
+      if (config.control_estricto_caja !== false) return;
       bWrap.style.display = 'none';
       bSel.innerHTML = `<option value="${loggedBarber.id}">${loggedBarber.nombre}</option>`;
       document.getElementById('wk-client').value = '';

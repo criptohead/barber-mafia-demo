@@ -387,7 +387,7 @@
   </div>
 </div>
 
-<!-- MODAL CREAR / EDITAR BARBERO (ADMIN) -->
+<!-- MODAL CREAR / EDITAR BARBERO (ADMIN - SIN URL EDITABLE) -->
 <div class="modal-bg" id="modal-barber-form">
   <div class="modal-box">
     <h2 id="bf-title">Editar Barbero</h2>
@@ -397,7 +397,6 @@
     <div class="input-group"><label>PIN de Acceso (4 dígitos)</label><input type="text" id="bf-pin" maxlength="6" placeholder="Ej. 5555" /></div>
     <div class="input-group"><label>Porcentaje Comisión (%)</label><input type="number" id="bf-comm" value="50" min="0" max="100" /></div>
     <div class="input-group"><label>WhatsApp Barbero (con 57)</label><input type="tel" id="bf-tel" placeholder="573101234567" /></div>
-    <div class="input-group"><label>URL Avatar 3D (Supabase Storage)</label><input type="text" id="bf-foto" placeholder="https://..." /></div>
     <button class="btn" onclick="guardarBarberoAdmin()">Guardar Barbero</button>
     <button class="btn btn-sec" onclick="cerrarModales()">Cancelar</button>
   </div>
@@ -712,7 +711,6 @@
 
   function abrirModalLogin() {
     if (staffRole) {
-      // Cerrar sesión staff y volver a vista cliente
       staffRole = null;
       loggedBarber = null;
       document.getElementById('btn-staff-access').textContent = 'Acceso Staff';
@@ -885,7 +883,6 @@
     actualizarBotonLocalAdmin();
     await cargarVentasAdmin();
     renderEquipoAdmin();
-    // Poblar selector de barberos en calendario
     const sel = document.getElementById('adm-filter-barber');
     sel.innerHTML = '<option value="ALL">Todos los barberos</option>' +
       todosBarberos.map(b => `<option value="${b.id}">${b.nombre}</option>`).join('');
@@ -1045,7 +1042,6 @@
       document.getElementById('bf-pin').value = b.pin_acceso || '';
       document.getElementById('bf-comm').value = b.porcentaje_comision || 50;
       document.getElementById('bf-tel').value = b.telefono || '';
-      document.getElementById('bf-foto').value = b.foto_url || '';
     } else {
       document.getElementById('bf-title').textContent = 'Nuevo Barbero';
       document.getElementById('bf-id').value = '';
@@ -1054,7 +1050,6 @@
       document.getElementById('bf-pin').value = '';
       document.getElementById('bf-comm').value = 50;
       document.getElementById('bf-tel').value = '';
-      document.getElementById('bf-foto').value = '';
     }
     document.getElementById('modal-barber-form').classList.add('open');
   }
@@ -1066,8 +1061,7 @@
       especialidad: document.getElementById('bf-esp').value.trim(),
       pin_acceso: document.getElementById('bf-pin').value.trim(),
       porcentaje_comision: Number(document.getElementById('bf-comm').value) || 50,
-      telefono: document.getElementById('bf-tel').value.trim(),
-      foto_url: document.getElementById('bf-foto').value.trim() || null
+      telefono: document.getElementById('bf-tel').value.trim()
     };
     if (!payload.nombre || !payload.pin_acceso) return alert('Nombre y PIN son obligatorios.');
 

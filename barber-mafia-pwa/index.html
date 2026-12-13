@@ -27,11 +27,10 @@
     .app { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; position: relative; border-left: 1px solid #1a1a20; border-right: 1px solid #1a1a20; padding-bottom: 84px; }
     
     header { padding: 16px 18px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(11, 11, 13, 0.94); backdrop-filter: blur(10px); z-index: 25; }
-    .brand { font-weight: 900; font-size: 18px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
-    .brand span { color: var(--accent); }
+    .brand { font-weight: 900; font-size: 18px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
     .status-dot.closed { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
-    .staff-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .staff-btn { display: none; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     
     .view { display: none; padding: 18px 16px 24px; }
     .view.active { display: block; }
@@ -118,11 +117,11 @@
 
 <div class="app">
   <header>
-    <div class="brand">
+    <div class="brand" onclick="registrarToqueLogo()">
       <div id="store-dot" class="status-dot"></div>
       <span id="header-title" style="color:#fff;">BARBER <span style="color:var(--accent)">MAFIA</span></span>
     </div>
-    <button class="staff-btn" id="btn-staff-access" onclick="abrirModalLogin()">Acceso Staff</button>
+    <button class="staff-btn" id="btn-staff-access" onclick="cerrarSesionStaff()">Salir</button>
   </header>
 
   <!-- ==================== VISTA CLIENTE: RESERVAS ==================== -->
@@ -221,7 +220,6 @@
       🔒 <strong>Modo Control de Caja activo:</strong> El administrador valida el cobro y cierre de cada corte en recepción.
     </div>
 
-    <!-- Selector Periodo Barbero -->
     <div class="tabs-row" id="b-period-tabs">
       <button class="pill active" onclick="cambiarPeriodoBarbero('day', this)">Hoy</button>
       <button class="pill" onclick="cambiarPeriodoBarbero('week', this)">Semana</button>
@@ -242,7 +240,6 @@
       </div>
     </div>
 
-    <!-- Subtabs Barbero: Agenda vs Bloquear Horario -->
     <div class="tabs-row">
       <button class="pill active" id="btab-agenda" onclick="switchBarberSubtab('agenda')">Mi Agenda</button>
       <button class="pill" id="btab-bloqueos" onclick="switchBarberSubtab('bloqueos')">Bloquear Horas</button>
@@ -275,7 +272,6 @@
       <button class="btn btn-sm" style="background:var(--gold); color:#000;" onclick="abrirModalWalkin('admin')">+ Corte Rápido</button>
     </div>
 
-    <!-- Interruptores de Operación -->
     <div class="summary-box">
       <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px dashed var(--border);">
         <div>
@@ -294,7 +290,6 @@
       </div>
     </div>
 
-    <!-- Navegación Admin -->
     <div class="tabs-row">
       <button class="pill active" id="atab-ventas" onclick="switchAdminTab('ventas')">Ventas</button>
       <button class="pill" id="atab-agenda" onclick="switchAdminTab('agenda')">Calendario</button>
@@ -302,7 +297,7 @@
       <button class="pill" id="atab-clientes" onclick="switchAdminTab('clientes')">Clientes</button>
     </div>
 
-    <!-- 1. VENTAS TOTALES Y POR BARBERO -->
+    <!-- 1. VENTAS -->
     <div id="adm-sec-ventas">
       <div class="tabs-row" id="adm-period-tabs">
         <button class="pill active" onclick="cambiarPeriodoAdmin('day', this)">Hoy</button>
@@ -328,13 +323,13 @@
       <div id="adm-barber-breakdown"></div>
     </div>
 
-    <!-- 2. CALENDARIO GLOBAL CON FILTRO POR BARBERO -->
+    <!-- 2. CALENDARIO -->
     <div id="adm-sec-agenda" style="display:none;">
       <div class="input-group" style="display:flex; gap:8px;">
-        <select id="adm-filter-barber" onchange="cargarAgendaAdmin()">
+        <select id="adm-filter-barber" onchange="renderAgendaAdmin()">
           <option value="ALL">Todos los barberos</option>
         </select>
-        <select id="adm-filter-range" onchange="cargarAgendaAdmin()">
+        <select id="adm-filter-range" onchange="renderAgendaAdmin()">
           <option value="day">Hoy</option>
           <option value="week">Esta Semana</option>
           <option value="month">Este Mes</option>
@@ -344,13 +339,13 @@
       <div id="adm-agenda-list"></div>
     </div>
 
-    <!-- 3. GESTIÓN DE BARBEROS (AGREGAR / EDITAR / ACTIVAR) -->
+    <!-- 3. BARBEROS -->
     <div id="adm-sec-equipo" style="display:none;">
       <button class="btn" style="margin-bottom:12px;" onclick="abrirModalBarbero()">+ Agregar Nuevo Barbero</button>
       <div id="adm-barbers-list"></div>
     </div>
 
-    <!-- 4. CLIENTES REGISTRADOS E HISTORIAL -->
+    <!-- 4. CLIENTES -->
     <div id="adm-sec-clientes" style="display:none;">
       <div class="input-group">
         <input type="text" id="adm-search-client" placeholder="Buscar cliente por nombre o celular..." oninput="renderClientesAdmin()" />
@@ -372,9 +367,9 @@
     <h2>Acceso Equipo</h2>
     <p class="sub">Ingresa tu PIN personal de barbero o el PIN Maestro de administración.</p>
     <div class="input-group">
-      <input type="password" id="inp-staff-pin" maxlength="6" placeholder="••••" style="text-align:center; font-size:22px; letter-spacing:6px;" />
+      <input type="password" id="inp-staff-pin" maxlength="6" placeholder="••••" style="text-align:center; font-size:22px; letter-spacing:6px;" onkeyup="if(event.key==='Enter') procesarLoginStaff()" />
     </div>
-    <button class="btn" onclick="procesarLoginStaff()">Ingresar</button>
+    <button class="btn" id="btn-login-submit" onclick="procesarLoginStaff()">Ingresar</button>
     <button class="btn btn-sec" onclick="cerrarModales()">Cancelar</button>
   </div>
 </div>
@@ -396,7 +391,7 @@
       <label>Nombre Cliente (Opcional)</label>
       <input type="text" id="wk-client" placeholder="Cliente de paso" />
     </div>
-    <button class="btn" onclick="guardarWalkin()">Registrar Venta Ahora</button>
+    <button class="btn" id="btn-save-walkin" onclick="guardarWalkin()">Registrar Venta Ahora</button>
     <button class="btn btn-sec" onclick="cerrarModales()">Cancelar</button>
   </div>
 </div>
@@ -408,7 +403,7 @@
     <input type="hidden" id="bf-id" />
     <div class="input-group"><label>Nombre</label><input type="text" id="bf-nombre" placeholder="Ej. Carlos 'El Patrón'" /></div>
     <div class="input-group"><label>Especialidad</label><input type="text" id="bf-esp" placeholder="Ej. Degradados & Barba" /></div>
-    <div class="input-group"><label>PIN de Acceso (4 dígitos)</label><input type="text" id="bf-pin" maxlength="6" placeholder="Ej. 5555" /></div>
+    <div class="input-group"><label>PIN de Acceso (4 dígitos)</label><input type="text" id="bf-pin" maxlength="6" placeholder="Ej. 5555 (vacío conserva actual)" /></div>
     <div class="input-group"><label>Porcentaje Comisión (%)</label><input type="number" id="bf-comm" value="50" min="0" max="100" /></div>
     <div class="input-group"><label>WhatsApp Barbero (con 57)</label><input type="tel" id="bf-tel" placeholder="573101234567" /></div>
     <button class="btn" onclick="guardarBarberoAdmin()">Guardar Barbero</button>
@@ -425,9 +420,8 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_cppQfvfhE3WQOGIhD1093Q_LTqodREJ';
 
   let db = null;
-  let config = { abierto: true, control_estricto_caja: true, mensaje_cierre: '', pin_admin: '9999', whatsapp_negocio: '573100000000' };
-  let barberos = [];
-  let todosBarberos = [];
+  let config = { abierto: true, control_estricto_caja: true, mensaje_cierre: '', whatsapp_negocio: '573100000000' };
+  let barberosPublicos = [];
   let servicios = [];
   let selBarbero = null;
   let selServicio = null;
@@ -435,12 +429,19 @@
   let selHora = null;
   let ultimoTicket = null;
 
-  // Estado de sesión Staff
+  // Sesión Staff en memoria (no se expone en el DOM ni se descarga desde tablas)
   let staffRole = null; // 'admin' | 'barber'
+  let staffPinSession = null;
   let loggedBarber = null;
+  let staffBarberos = [];
+  let staffCitas = [];
   let bPeriod = 'day';
   let admPeriod = 'day';
   let clientesCache = [];
+
+  // Detector de acceso oculto (5 toques en el logo o parámetro ?staff=1)
+  let logoTaps = 0;
+  let logoTapTimer = null;
 
   const HORARIOS = ['09:00', '09:45', '10:30', '11:15', '12:00', '14:00', '14:45', '15:30', '16:15', '17:00', '17:45', '18:30', '19:15'];
 
@@ -454,16 +455,36 @@
         document.getElementById('inp-tel').value = savedTel;
         document.getElementById('stamps-tel').value = savedTel;
       }
-      await cargarDatosIniciales();
+
+      await cargarCatalogoPublico();
+
+      // Si entra por acceso directo /?staff=1 abre el modal de PIN
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('staff') === '1') {
+        abrirModalLogin();
+      }
     } catch (err) {
       document.getElementById('status-msg').textContent = 'Error de conexión: ' + err.message;
     }
   });
 
-  async function cargarDatosIniciales() {
+  function registrarToqueLogo() {
+    if (staffRole) return;
+    logoTaps++;
+    clearTimeout(logoTapTimer);
+    if (logoTaps >= 5) {
+      logoTaps = 0;
+      abrirModalLogin();
+      return;
+    }
+    logoTapTimer = setTimeout(() => { logoTaps = 0; }, 1600);
+  }
+
+  /* ==================== LECTURA PÚBLICA SEGURA (SOLO VISTAS) ==================== */
+  async function cargarCatalogoPublico() {
     const [resCfg, resB, resS] = await Promise.all([
-      db.from('configuracion').select('*').eq('id', 1).maybeSingle(),
-      db.from('barberos').select('*').order('orden'),
+      db.from('configuracion_publica').select('*').eq('id', 1).maybeSingle(),
+      db.from('barberos_publicos').select('*').order('orden'),
       db.from('servicios').select('*').eq('activo', true).order('orden')
     ]);
 
@@ -475,17 +496,18 @@
       aplicarEstadoLocalUI();
     }
 
-    todosBarberos = resB.data || [];
-    barberos = todosBarberos.filter(b => b.activo);
+    barberosPublicos = resB.data || [];
     servicios = resS.data || [];
 
     const st = document.getElementById('status-msg');
-    if (!barberos.length) {
+    if (!barberosPublicos.length) {
       st.textContent = 'No hay barberos activos en este momento.';
       return;
     }
     st.textContent = 'Selecciona el especialista para tu corte';
-    if (!selBarbero || !barberos.find(b => b.id === selBarbero.id)) selBarbero = barberos[0];
+    if (!selBarbero || !barberosPublicos.find(b => b.id === selBarbero.id)) {
+      selBarbero = barberosPublicos[0];
+    }
     renderBarberos();
 
     if (servicios.length) {
@@ -507,6 +529,7 @@
       dot.classList.add('closed');
       banner.style.display = 'block';
       banner.innerHTML = `<strong>🔴 Barbería Cerrada:</strong> ${config.mensaje_cierre || 'Vuelve pronto para agendar.'}`;
+      btnNext.disabled = true;
     }
   }
 
@@ -522,13 +545,13 @@
       <h3 style="font-size:20px; font-weight:800; margin-bottom:4px;">${selBarbero.nombre}</h3>
       <div style="color:var(--accent); font-size:13px; font-weight:600;">${selBarbero.especialidad}</div>
     `;
-    document.getElementById('barber-pills').innerHTML = barberos.map(b => `
+    document.getElementById('barber-pills').innerHTML = barberosPublicos.map(b => `
       <button class="pill ${b.id === selBarbero.id ? 'active' : ''}" onclick="seleccionarBarbero('${b.id}')">${b.nombre.split(' ')[0]}</button>
     `).join('');
   }
 
   function seleccionarBarbero(id) {
-    selBarbero = barberos.find(b => b.id === id);
+    selBarbero = barberosPublicos.find(b => b.id === id);
     renderBarberos();
   }
 
@@ -579,7 +602,8 @@
   async function cargarHorasDisponibles() {
     const grid = document.getElementById('hours-grid');
     grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:16px;">Consultando disponibilidad...</div>';
-    const { data } = await db.from('citas').select('hora').eq('barbero_id', selBarbero.id).eq('fecha', selFecha).neq('estado', 'cancelada');
+    // Lee solo la vista citas_ocupadas (no expone nombres ni teléfonos de clientes)
+    const { data } = await db.from('citas_ocupadas').select('hora').eq('barbero_id', selBarbero.id).eq('fecha', selFecha);
     const ocupadas = (data || []).map(c => c.hora);
     const bloqueosBarbero = (selBarbero.bloqueos || []).filter(b => b.startsWith(selFecha + '_')).map(b => b.split('_')[1]);
 
@@ -596,7 +620,7 @@
   }
 
   function irPaso(paso) {
-    if (!selBarbero) return;
+    if (!selBarbero || !config.abierto) return;
     [1, 2, 3, 4].forEach(n => {
       document.getElementById(`step-${n}`).style.display = n === paso ? 'block' : 'none';
       document.getElementById(`sb-${n}`).classList.toggle('done', n <= paso);
@@ -616,7 +640,7 @@
   async function confirmarCita() {
     const nombre = document.getElementById('inp-nombre').value.trim();
     const telefono = document.getElementById('inp-tel').value.trim();
-    if (!nombre || telefono.length < 7) return alert('Escribe tu nombre y un celular válido.');
+    if (nombre.length < 2 || telefono.length < 7) return alert('Escribe tu nombre y un celular válido.');
 
     const btn = document.getElementById('btn-confirmar');
     btn.disabled = true;
@@ -631,13 +655,15 @@
       cliente_telefono: telefono,
       fecha: selFecha,
       hora: selHora,
+      estado: 'confirmada',
+      es_walkin: false,
       precio_cobrado: selServicio.precio
     }]);
 
     btn.disabled = false;
     btn.textContent = 'RESERVAR TURNO AHORA';
     if (error) {
-      alert('Ese turno acaba de ser ocupado. Elige otra hora.');
+      alert('Ese turno acaba de ser ocupado o hubo un error. Elige otra hora.');
       return irPaso(3);
     }
 
@@ -716,7 +742,7 @@
     if (data) { alert('¡Premio canjeado! Muéstralo en caja.'); consultarSellos(); }
   }
 
-  /* ==================== NAVEGACIÓN Y LOGIN STAFF ==================== */
+  /* ==================== NAVEGACIÓN Y AUTENTICACIÓN RPC ==================== */
   function cambiarVista(vista) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -727,16 +753,22 @@
   }
 
   function abrirModalLogin() {
-    if (staffRole) {
-      staffRole = null;
-      loggedBarber = null;
-      document.getElementById('btn-staff-access').textContent = 'Acceso Staff';
-      document.getElementById('bottom-nav').style.display = 'flex';
-      cambiarVista('book');
-      return;
-    }
     document.getElementById('inp-staff-pin').value = '';
     document.getElementById('modal-login').classList.add('open');
+    setTimeout(() => document.getElementById('inp-staff-pin').focus(), 100);
+  }
+
+  function cerrarSesionStaff() {
+    staffRole = null;
+    staffPinSession = null;
+    loggedBarber = null;
+    staffBarberos = [];
+    staffCitas = [];
+    const btnOut = document.getElementById('btn-staff-access');
+    btnOut.style.display = 'none';
+    document.getElementById('bottom-nav').style.display = 'flex';
+    cambiarVista('book');
+    cargarCatalogoPublico();
   }
 
   function cerrarModales() {
@@ -747,29 +779,56 @@
     const pin = document.getElementById('inp-staff-pin').value.trim();
     if (!pin) return;
 
-    if (pin === config.pin_admin) {
-      staffRole = 'admin';
-      cerrarModales();
-      document.getElementById('btn-staff-access').textContent = 'Salir Admin';
-      document.getElementById('bottom-nav').style.display = 'none';
+    const btn = document.getElementById('btn-login-submit');
+    btn.disabled = true;
+    btn.textContent = 'Verificando...';
+
+    const { data, error } = await db.rpc('verificar_login_staff', { p_pin: pin });
+
+    btn.disabled = false;
+    btn.textContent = 'Ingresar';
+
+    if (error || !data) {
+      alert(error?.message || 'PIN incorrecto.');
+      return;
+    }
+
+    staffPinSession = pin;
+    staffRole = data.rol;
+    cerrarModales();
+
+    const btnOut = document.getElementById('btn-staff-access');
+    btnOut.style.display = 'inline-block';
+    document.getElementById('bottom-nav').style.display = 'none';
+
+    if (staffRole === 'admin') {
+      btnOut.textContent = 'Salir Admin';
       cambiarVista('admin');
+      await cargarDatosProtegidosStaff();
       await inicializarPanelAdmin();
-      return;
-    }
-
-    const barberoMatch = todosBarberos.find(b => b.pin_acceso === pin && b.activo);
-    if (barberoMatch) {
-      staffRole = 'barber';
-      loggedBarber = barberoMatch;
-      cerrarModales();
-      document.getElementById('btn-staff-access').textContent = 'Salir Panel';
-      document.getElementById('bottom-nav').style.display = 'none';
+    } else if (staffRole === 'barber') {
+      btnOut.textContent = 'Salir Panel';
+      loggedBarber = {
+        id: data.barbero_id,
+        nombre: data.nombre,
+        porcentaje_comision: data.porcentaje_comision,
+        bloqueos: data.bloqueos || []
+      };
       cambiarVista('barber');
+      await cargarDatosProtegidosStaff();
       await inicializarPanelBarbero();
+    }
+  }
+
+  async function cargarDatosProtegidosStaff() {
+    const { data, error } = await db.rpc('staff_obtener_datos', { p_pin: staffPinSession });
+    if (error) {
+      alert('Sesión expirada o PIN inválido: ' + error.message);
+      cerrarSesionStaff();
       return;
     }
-
-    alert('PIN incorrecto. Verifica tu código de acceso.');
+    staffCitas = data.citas || [];
+    if (data.barberos) staffBarberos = data.barberos;
   }
 
   /* ==================== UTILIDAD RANGOS DE FECHA ==================== */
@@ -793,33 +852,25 @@
     document.getElementById('b-panel-sub').textContent = `Comisión asignada: ${loggedBarber.porcentaje_comision}%`;
     document.getElementById('b-block-date').value = new Date().toISOString().split('T')[0];
 
-    // Aplicar reglas de Control Estricto de Caja en UI del Barbero
     const estricto = config.control_estricto_caja !== false;
     document.getElementById('btn-b-walkin').style.display = estricto ? 'none' : 'inline-block';
     document.getElementById('b-strict-notice').style.display = estricto ? 'block' : 'none';
 
-    await cargarStatsBarbero();
-    await cargarAgendaBarbero();
+    renderStatsBarbero();
+    renderAgendaBarbero();
   }
 
   function cambiarPeriodoBarbero(p, btn) {
     bPeriod = p;
     document.querySelectorAll('#b-period-tabs .pill').forEach(el => el.classList.remove('active'));
     btn.classList.add('active');
-    cargarStatsBarbero();
+    renderStatsBarbero();
   }
 
-  async function cargarStatsBarbero() {
+  function renderStatsBarbero() {
     const inicio = obtenerFechaInicio(bPeriod);
-    const { data } = await db
-      .from('citas')
-      .select('precio_cobrado, servicios(precio)')
-      .eq('barbero_id', loggedBarber.id)
-      .eq('estado', 'completada')
-      .gte('fecha', inicio);
-
-    const lista = data || [];
-    const totalBruto = lista.reduce((acc, c) => acc + Number(c.precio_cobrado || c.servicios?.precio || 0), 0);
+    const lista = staffCitas.filter(c => c.estado === 'completada' && c.fecha >= inicio);
+    const totalBruto = lista.reduce((acc, c) => acc + Number(c.precio_cobrado || c.servicio_precio || 0), 0);
     const pct = Number(loggedBarber.porcentaje_comision || 50);
     const miComision = Math.round(totalBruto * (pct / 100));
 
@@ -829,26 +880,21 @@
     document.getElementById('b-kpi-pct').textContent = `${pct}% de comisión`;
   }
 
-  async function cargarAgendaBarbero() {
+  function renderAgendaBarbero() {
     const cont = document.getElementById('b-agenda-list');
-    cont.innerHTML = '<p class="sub">Cargando tus turnos...</p>';
     const hoy = new Date().toISOString().split('T')[0];
     const estricto = config.control_estricto_caja !== false;
 
-    const { data } = await db
-      .from('citas')
-      .select('*, servicios(nombre, precio)')
-      .eq('barbero_id', loggedBarber.id)
-      .gte('fecha', hoy)
-      .order('fecha', { ascending: true })
-      .order('hora', { ascending: true });
+    const lista = staffCitas
+      .filter(c => c.fecha >= hoy)
+      .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
 
-    if (!data || !data.length) {
+    if (!lista.length) {
       cont.innerHTML = '<div class="summary-box">No tienes citas programadas desde hoy.</div>';
       return;
     }
 
-    cont.innerHTML = data.map(c => {
+    cont.innerHTML = lista.map(c => {
       const telCliente = (c.cliente_telefono || '').replace(/\D/g, '');
       const waMsg = encodeURIComponent(`Hola ${c.cliente_nombre}, te escribe ${loggedBarber.nombre} de Barber Mafia. Tu turno de las ${c.hora} ya está casi listo.`);
       return `
@@ -862,7 +908,7 @@
           </div>
           <div style="font-size:14px; font-weight:700;">${c.cliente_nombre}</div>
           <div style="font-size:12px; color:var(--muted); margin:4px 0 10px;">
-            ${c.servicios?.nombre} • $${Number(c.precio_cobrado || c.servicios?.precio || 0).toLocaleString('es-CO')}
+            ${c.servicio_nombre || ''} • $${Number(c.precio_cobrado || c.servicio_precio || 0).toLocaleString('es-CO')}
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             ${telCliente.length >= 7 ? `<a href="https://wa.me/57${telCliente}?text=${waMsg}" target="_blank" class="btn btn-sm" style="background:#25d366; text-decoration:none;">💬 WhatsApp</a>` : ''}
@@ -899,18 +945,23 @@
     if (bloqueos.includes(key)) bloqueos = bloqueos.filter(b => b !== key);
     else bloqueos.push(key);
     loggedBarber.bloqueos = bloqueos;
-    await db.from('barberos').update({ bloqueos }).eq('id', loggedBarber.id);
     renderBloqueosBarbero();
+
+    const { error } = await db.rpc('staff_actualizar_bloqueos', {
+      p_pin: staffPinSession,
+      p_bloqueos: bloqueos
+    });
+    if (error) alert('Error al actualizar bloqueo: ' + error.message);
   }
 
   /* ==================== PANEL ADMIN / DUEÑO ==================== */
   async function inicializarPanelAdmin() {
     actualizarInterruptoresAdmin();
-    await cargarVentasAdmin();
+    renderVentasAdmin();
     renderEquipoAdmin();
     const sel = document.getElementById('adm-filter-barber');
     sel.innerHTML = '<option value="ALL">Todos los barberos</option>' +
-      todosBarberos.map(b => `<option value="${b.id}">${b.nombre}</option>`).join('');
+      staffBarberos.map(b => `<option value="${b.id}">${b.nombre}</option>`).join('');
   }
 
   function actualizarInterruptoresAdmin() {
@@ -934,6 +985,7 @@
       sDesc.textContent = 'Solo tú completas cortes y sumas ventas';
       sBtn.textContent = 'Permitir Barberos';
       sBtn.style.background = 'var(--card-2)';
+      sBtn.style.color = '#fff';
     } else {
       sLbl.textContent = '🔓 Autogestión Barberos: ACTIVA';
       sDesc.textContent = 'Los barberos pueden cerrar sus propios turnos';
@@ -945,7 +997,12 @@
 
   async function toggleEstadoLocal() {
     const nuevoEstado = !config.abierto;
-    await db.from('configuracion').update({ abierto: nuevoEstado }).eq('id', 1);
+    const { error } = await db.rpc('admin_actualizar_config', {
+      p_pin: staffPinSession,
+      p_abierto: nuevoEstado,
+      p_estricto: config.control_estricto_caja !== false
+    });
+    if (error) return alert(error.message);
     config.abierto = nuevoEstado;
     aplicarEstadoLocalUI();
     actualizarInterruptoresAdmin();
@@ -953,11 +1010,12 @@
 
   async function toggleControlEstricto() {
     const nuevoEstricto = !(config.control_estricto_caja !== false);
-    const { error } = await db.from('configuracion').update({ control_estricto_caja: nuevoEstricto }).eq('id', 1);
-    if (error) {
-      alert('Ejecuta primero en Supabase SQL Editor: ALTER TABLE configuracion ADD COLUMN control_estricto_caja boolean DEFAULT true;');
-      return;
-    }
+    const { error } = await db.rpc('admin_actualizar_config', {
+      p_pin: staffPinSession,
+      p_abierto: config.abierto,
+      p_estricto: nuevoEstricto
+    });
+    if (error) return alert(error.message);
     config.control_estricto_caja = nuevoEstricto;
     actualizarInterruptoresAdmin();
   }
@@ -967,35 +1025,30 @@
       document.getElementById(`atab-${t}`).classList.toggle('active', t === tab);
       document.getElementById(`adm-sec-${t}`).style.display = t === tab ? 'block' : 'none';
     });
-    if (tab === 'ventas') cargarVentasAdmin();
-    if (tab === 'agenda') cargarAgendaAdmin();
+    if (tab === 'ventas') renderVentasAdmin();
+    if (tab === 'agenda') renderAgendaAdmin();
     if (tab === 'equipo') renderEquipoAdmin();
-    if (tab === 'clientes') cargarClientesAdmin();
+    if (tab === 'clientes') prepararClientesAdmin();
   }
 
   function cambiarPeriodoAdmin(p, btn) {
     admPeriod = p;
     document.querySelectorAll('#adm-period-tabs .pill').forEach(el => el.classList.remove('active'));
     btn.classList.add('active');
-    cargarVentasAdmin();
+    renderVentasAdmin();
   }
 
-  async function cargarVentasAdmin() {
+  function renderVentasAdmin() {
     const inicio = obtenerFechaInicio(admPeriod);
-    const { data } = await db
-      .from('citas')
-      .select('barbero_id, precio_cobrado, servicios(precio)')
-      .eq('estado', 'completada')
-      .gte('fecha', inicio);
+    const ventas = staffCitas.filter(c => c.estado === 'completada' && c.fecha >= inicio);
 
-    const ventas = data || [];
     let totalCortes = ventas.length;
     let totalBruto = 0;
     let totalComisiones = 0;
 
-    const htmlBarberos = todosBarberos.map(b => {
+    const htmlBarberos = staffBarberos.map(b => {
       const susVentas = ventas.filter(v => v.barbero_id === b.id);
-      const brutoB = susVentas.reduce((acc, v) => acc + Number(v.precio_cobrado || v.servicios?.precio || 0), 0);
+      const brutoB = susVentas.reduce((acc, v) => acc + Number(v.precio_cobrado || v.servicio_precio || 0), 0);
       const pct = Number(b.porcentaje_comision || 50);
       const commB = Math.round(brutoB * (pct / 100));
       totalBruto += brutoB;
@@ -1022,29 +1075,21 @@
     document.getElementById('adm-barber-breakdown').innerHTML = htmlBarberos;
   }
 
-  async function cargarAgendaAdmin() {
+  function renderAgendaAdmin() {
     const cont = document.getElementById('adm-agenda-list');
-    cont.innerHTML = '<p class="sub">Cargando registros...</p>';
     const filtroBarbero = document.getElementById('adm-filter-barber').value;
     const rango = document.getElementById('adm-filter-range').value;
     const inicio = obtenerFechaInicio(rango);
 
-    let query = db
-      .from('citas')
-      .select('*, barberos(nombre), servicios(nombre, precio)')
-      .gte('fecha', inicio)
-      .order('fecha', { ascending: false })
-      .order('hora', { ascending: true });
+    let lista = staffCitas.filter(c => c.fecha >= inicio);
+    if (filtroBarbero !== 'ALL') lista = lista.filter(c => c.barbero_id === filtroBarbero);
 
-    if (filtroBarbero !== 'ALL') query = query.eq('barbero_id', filtroBarbero);
-
-    const { data } = await query;
-    if (!data || !data.length) {
+    if (!lista.length) {
       cont.innerHTML = '<div class="summary-box">No hay registros en este periodo.</div>';
       return;
     }
 
-    cont.innerHTML = data.map(c => `
+    cont.innerHTML = lista.map(c => `
       <div class="cita-admin">
         <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
           <strong>${c.fecha} • ${c.hora}</strong>
@@ -1055,7 +1100,7 @@
         </div>
         <div style="font-size:14px; font-weight:700;">${c.cliente_nombre} (${c.cliente_telefono || 'Sin tel'})</div>
         <div style="font-size:12px; color:var(--muted); margin:4px 0 8px;">
-          Barbero: <strong>${c.barberos?.nombre}</strong> • ${c.servicios?.nombre} ($${Number(c.precio_cobrado || c.servicios?.precio || 0).toLocaleString('es-CO')})
+          Barbero: <strong>${c.barbero_nombre || ''}</strong> • ${c.servicio_nombre || ''} ($${Number(c.precio_cobrado || c.servicio_precio || 0).toLocaleString('es-CO')})
         </div>
         ${c.estado === 'confirmada' ? `
           <div style="display:flex; gap:8px;">
@@ -1068,11 +1113,11 @@
   }
 
   function renderEquipoAdmin() {
-    document.getElementById('adm-barbers-list').innerHTML = todosBarberos.map(b => `
+    document.getElementById('adm-barbers-list').innerHTML = staffBarberos.map(b => `
       <div class="cita-admin" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <strong>${b.nombre}</strong> ${b.activo ? '' : '<span class="badge cancelada">Inactivo</span>'}
-          <div style="font-size:12px; color:var(--muted);">PIN: ${b.pin_acceso || 'Sin PIN'} • Comisión: ${b.porcentaje_comision}%</div>
+          <div style="font-size:12px; color:var(--muted);">Comisión: ${b.porcentaje_comision}% • Tel: ${b.telefono || 'Sin tel'}</div>
         </div>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-sec btn-sm" style="margin-top:0;" onclick="abrirModalBarbero('${b.id}')">Editar</button>
@@ -1086,12 +1131,12 @@
 
   function abrirModalBarbero(id = null) {
     if (id) {
-      const b = todosBarberos.find(x => x.id === id);
+      const b = staffBarberos.find(x => x.id === id);
       document.getElementById('bf-title').textContent = 'Editar Barbero';
       document.getElementById('bf-id').value = b.id;
       document.getElementById('bf-nombre').value = b.nombre;
       document.getElementById('bf-esp').value = b.especialidad || '';
-      document.getElementById('bf-pin').value = b.pin_acceso || '';
+      document.getElementById('bf-pin').value = '';
       document.getElementById('bf-comm').value = b.porcentaje_comision || 50;
       document.getElementById('bf-tel').value = b.telefono || '';
     } else {
@@ -1107,47 +1152,46 @@
   }
 
   async function guardarBarberoAdmin() {
-    const id = document.getElementById('bf-id').value;
-    const payload = {
-      nombre: document.getElementById('bf-nombre').value.trim(),
-      especialidad: document.getElementById('bf-esp').value.trim(),
-      pin_acceso: document.getElementById('bf-pin').value.trim(),
-      porcentaje_comision: Number(document.getElementById('bf-comm').value) || 50,
-      telefono: document.getElementById('bf-tel').value.trim()
-    };
-    if (!payload.nombre || !payload.pin_acceso) return alert('Nombre y PIN son obligatorios.');
+    const id = document.getElementById('bf-id').value || null;
+    const nombre = document.getElementById('bf-nombre').value.trim();
+    const nuevoPin = document.getElementById('bf-pin').value.trim();
+    if (!nombre) return alert('El nombre es obligatorio.');
+    if (!id && !nuevoPin) return alert('Debes asignar un PIN de 4 dígitos al nuevo barbero.');
 
-    if (id) {
-      await db.from('barberos').update(payload).eq('id', id);
-    } else {
-      payload.activo = true;
-      payload.orden = todosBarberos.length + 1;
-      await db.from('barberos').insert([payload]);
-    }
+    const { error } = await db.rpc('admin_guardar_barbero', {
+      p_pin: staffPinSession,
+      p_id: id,
+      p_nombre: nombre,
+      p_especialidad: document.getElementById('bf-esp').value.trim(),
+      p_nuevo_pin: nuevoPin,
+      p_comision: Number(document.getElementById('bf-comm').value) || 50,
+      p_telefono: document.getElementById('bf-tel').value.trim()
+    });
+
+    if (error) return alert('Error al guardar: ' + error.message);
+
     cerrarModales();
-    await cargarDatosIniciales();
+    await cargarDatosProtegidosStaff();
     renderEquipoAdmin();
   }
 
   async function toggleBarberoActivo(id, estado) {
-    await db.from('barberos').update({ activo: estado }).eq('id', id);
-    await cargarDatosIniciales();
+    const { error } = await db.rpc('admin_toggle_barbero', {
+      p_pin: staffPinSession,
+      p_id: id,
+      p_activo: estado
+    });
+    if (error) return alert(error.message);
+    await cargarDatosProtegidosStaff();
     renderEquipoAdmin();
   }
 
-  async function cargarClientesAdmin() {
-    const cont = document.getElementById('adm-clients-list');
-    cont.innerHTML = '<p class="sub">Cargando historial de clientes...</p>';
-    const { data } = await db
-      .from('citas')
-      .select('cliente_nombre, cliente_telefono, fecha, estado, servicios(nombre)')
-      .order('fecha', { ascending: false });
-
+  function prepararClientesAdmin() {
     const mapa = {};
-    (data || []).forEach(c => {
+    staffCitas.forEach(c => {
       const key = c.cliente_telefono || c.cliente_nombre;
       if (!key || key === 'Cliente de paso') return;
-      if (!mapa[key]) mapa[key] = { nombre: c.cliente_nombre, tel: c.cliente_telefono, cortes: 0, ultima: c.fecha, ultimoServicio: c.servicios?.nombre || '' };
+      if (!mapa[key]) mapa[key] = { nombre: c.cliente_nombre, tel: c.cliente_telefono, cortes: 0, ultima: c.fecha };
       if (c.estado === 'completada') mapa[key].cortes += 1;
     });
     clientesCache = Object.values(mapa).sort((a, b) => b.cortes - a.cortes);
@@ -1170,7 +1214,7 @@
     `).join('') : '<div class="summary-box">No se encontraron clientes registrados.</div>';
   }
 
-  /* ==================== ACCIONES COMPARTIDAS (WALK-IN CON DISPONIBILIDAD EN VIVO) ==================== */
+  /* ==================== ACCIONES COMPARTIDAS (WALK-IN Y ESTADOS POR RPC) ==================== */
   async function abrirModalWalkin(origen) {
     const bWrap = document.getElementById('wk-barber-wrap');
     const bSel = document.getElementById('wk-barber');
@@ -1188,7 +1232,6 @@
     }
 
     bWrap.style.display = 'block';
-    bSel.innerHTML = '<option value="">Verificando disponibilidad en vivo...</option>';
     document.getElementById('wk-client').value = '';
     document.getElementById('modal-walkin').classList.add('open');
 
@@ -1196,16 +1239,12 @@
     const hoy = ahora.toISOString().split('T')[0];
     const minActuales = ahora.getHours() * 60 + ahora.getMinutes();
 
-    const { data: citasHoy } = await db
-      .from('citas')
-      .select('barbero_id, hora')
-      .eq('fecha', hoy)
-      .eq('estado', 'confirmada');
-
+    const activos = staffBarberos.filter(b => b.activo);
+    const citasHoy = staffCitas.filter(c => c.fecha === hoy && c.estado === 'confirmada');
     let disponiblesCount = 0;
 
-    bSel.innerHTML = barberos.map(b => {
-      const citaActiva = (citasHoy || []).find(c => {
+    bSel.innerHTML = activos.map(b => {
+      const citaActiva = citasHoy.find(c => {
         if (c.barbero_id !== b.id) return false;
         const [hh, mm] = c.hora.split(':').map(Number);
         const minCita = hh * 60 + mm;
@@ -1239,44 +1278,56 @@
     const barberoId = document.getElementById('wk-barber').value;
     if (!barberoId) return alert('No hay barberos disponibles en este momento.');
 
+    const btn = document.getElementById('btn-save-walkin');
+    btn.disabled = true;
+    btn.textContent = 'Guardando...';
+
     const servicioId = document.getElementById('wk-service').value;
     const cliente = document.getElementById('wk-client').value.trim() || 'Cliente de paso';
-    const srv = servicios.find(s => s.id === servicioId);
     const ahora = new Date();
     const hoy = ahora.toISOString().split('T')[0];
     const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
 
-    await db.from('citas').insert([{
-      codigo_ticket: 'WK-' + Math.floor(1000 + Math.random() * 9000),
-      barbero_id: barberoId,
-      servicio_id: servicioId,
-      cliente_nombre: cliente,
-      cliente_telefono: '',
-      fecha: hoy,
-      hora: hora,
-      estado: 'completada',
-      es_walkin: true,
-      precio_cobrado: srv ? srv.precio : 0
-    }]);
+    const { error } = await db.rpc('staff_registrar_walkin', {
+      p_pin: staffPinSession,
+      p_barbero_id: barberoId,
+      p_servicio_id: servicioId,
+      p_cliente: cliente,
+      p_fecha: hoy,
+      p_hora: hora
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'Registrar Venta Ahora';
+
+    if (error) return alert(error.message);
 
     cerrarModales();
+    await cargarDatosProtegidosStaff();
     if (staffRole === 'barber') {
-      await cargarStatsBarbero();
-      await cargarAgendaBarbero();
+      renderStatsBarbero();
+      renderAgendaBarbero();
     } else if (staffRole === 'admin') {
-      await cargarVentasAdmin();
-      await cargarAgendaAdmin();
+      renderVentasAdmin();
+      renderAgendaAdmin();
     }
   }
 
   async function cambiarEstadoCita(id, estado) {
-    await db.from('citas').update({ estado }).eq('id', id);
+    const { error } = await db.rpc('staff_cambiar_estado_cita', {
+      p_pin: staffPinSession,
+      p_cita_id: id,
+      p_estado: estado
+    });
+    if (error) return alert(error.message);
+
+    await cargarDatosProtegidosStaff();
     if (staffRole === 'barber') {
-      await cargarStatsBarbero();
-      await cargarAgendaBarbero();
+      renderStatsBarbero();
+      renderAgendaBarbero();
     } else if (staffRole === 'admin') {
-      await cargarVentasAdmin();
-      await cargarAgendaAdmin();
+      renderVentasAdmin();
+      renderAgendaAdmin();
     }
   }
 </script>
